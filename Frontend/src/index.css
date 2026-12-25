@@ -1040,7 +1040,7 @@
   mix-blend-mode: normal;
 }
 :root[data-switching]::view-transition-new(root) {
-  animation: theme-spread 520ms cubic-bezier(0.45, 0, 0.2, 1) both;
+  animation: theme-spread 420ms cubic-bezier(0.45, 0, 0.2, 1) both;
 }
 
 @keyframes theme-spread {
