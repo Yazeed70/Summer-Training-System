@@ -156,8 +156,8 @@ export const RouteMap: React.FC<{ className?: string }> = ({ className }) => {
             </span>
           ))}
 
-          {station(letter, 'map.letter', 0.45, 30, -10)}
-          {station(approval, 'map.approval', 0.7, 30, -34)}
+          {station(letter, 'map.letter', 0.45, 30, -18)}
+          {station(approval, 'map.approval', 0.7, 30, -38)}
           {station(weeks[3], 'map.weeks', 1, 44, -8)}
           {narrow ? station(final, 'map.final', 1.4, -16, 50, true) : station(final, 'map.final', 1.4, 32, 0)}
 
