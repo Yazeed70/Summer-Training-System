@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { toast } from 'sonner';
+import i18n from '../i18n';
 import { useAuthStore } from '../store/useAuthStore';
 import { showErrorModal } from '../store/useErrorModalStore';
 import { formatApiError } from '../utils/errorUtils';
@@ -39,17 +40,14 @@ axiosClient.interceptors.response.use(
       if (!config.skipAuthRedirect && !isRedirectingToLogin) {
         isRedirectingToLogin = true;
         
-        toast.error('انتهت صلاحية الجلسة', {
-          description: 'يرجى تسجيل الدخول مرة أخرى للمتابعة.',
+        toast.error(i18n.t('errors.sessionEnded'), {
+          description: i18n.t('errors.sessionEndedBody'),
         });
 
+        // Signing out sends every protected page to the sign-in page, and the message above stays on screen
         useAuthStore.getState().logout();
 
-        if (window.location.pathname !== '/login') {
-          window.location.href = '/login';
-        }
-
-        // Reset flag after a delay in case of client routing
+        // Other requests of the same page may still come back with a 401
         setTimeout(() => {
           isRedirectingToLogin = false;
         }, 3000);
@@ -57,14 +55,12 @@ axiosClient.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    // 2. Granular handling for 400 Bad Request & custom flags
-    // If request explicitly asked to skip global modal, or if this is a standard form validation error (with errors dictionary)
-    if (config.skipGlobalErrorModal || formattedError.isValidationError) {
+    // 2. Forms that show their own errors ask to skip the pop-up
+    if (config.skipGlobalErrorModal) {
       return Promise.reject(error);
     }
 
-    // 3. For 403, 404, 409, 500, business domain errors (with errorCode), or network failures:
-    // Trigger the gentle user-friendly error pop-up modal
+    // 3. Everything else, including fields the server refused, is explained in the error pop-up
     showErrorModal({
       title: formattedError.title,
       message: formattedError.message,

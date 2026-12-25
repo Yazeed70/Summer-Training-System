@@ -1,228 +1,186 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Star, Upload, FileCheck, Calendar, Clock, CheckSquare } from 'lucide-react';
-import { TemplateDetailsDto, StudentAnswerDto } from '../../types/reports';
+import { QuestionDto, StudentAnswerDto } from '../../types/reports';
 import { enQuestionType } from '../../types/enums';
-import { Button } from '../ui/Button';
-import { Input } from '../ui/Input';
-import { Select } from '../ui/Select';
 import { reportsService } from '../../api/reportsService';
+import { fileNameOf } from '../../lib/format';
+import { Choices, FileInput, Input, Select, Textarea } from '../ui';
+import { Scale, useGradeWords } from '../reports/Grade';
 
-interface DynamicReportFormRunnerProps {
-  template: TemplateDetailsDto;
-  onSubmit: (answers: StudentAnswerDto[]) => void;
-  onCancel: () => void;
-  isLoading?: boolean;
+interface Answer {
+  answerValue?: string;
+  attachmentPath?: string;
 }
 
-export const DynamicReportFormRunner: React.FC<DynamicReportFormRunnerProps> = ({
-  template,
-  onSubmit,
-  onCancel,
-  isLoading = false,
-}) => {
-  const [answers, setAnswers] = useState<Record<number, { answerValue?: string; attachmentPath?: string }>>({});
-  const [uploadingQuestionId, setUploadingQuestionId] = useState<number | null>(null);
+interface DynamicReportFormRunnerProps {
+  /** Lets a submit button outside the form send it. */
+  id?: string;
+  questions: QuestionDto[];
+  onSubmit?: (answers: StudentAnswerDto[]) => void;
+  /** Try the form without sending or uploading anything. */
+  preview?: boolean;
+}
 
-  const updateAnswerValue = (qId: number, val: string) => {
-    setAnswers((prev) => ({
-      ...prev,
-      [qId]: { ...prev[qId], answerValue: val },
-    }));
+/** Yes and No are stored in English whatever the language on screen. */
+const YES_NO = ['Yes', 'No'] as const;
+
+export const DynamicReportFormRunner: React.FC<DynamicReportFormRunnerProps> = ({ id, questions, onSubmit, preview = false }) => {
+  const { t } = useTranslation();
+  const words = useGradeWords();
+  const formRef = useRef<HTMLFormElement>(null);
+  const [answers, setAnswers] = useState<Record<number, Answer>>({});
+  const [uploading, setUploading] = useState<number | null>(null);
+  const [missing, setMissing] = useState<number[]>([]);
+
+  const setAnswer = (questionId: number, next: Answer) => {
+    setAnswers((prev) => ({ ...prev, [questionId]: { ...prev[questionId], ...next } }));
+    setMissing((prev) => prev.filter((other) => other !== questionId));
   };
 
-  const handleFileUpload = async (qId: number, file: File) => {
+  const upload = async (questionId: number, file: File | null) => {
+    if (!file) return;
+    if (preview) {
+      setAnswer(questionId, { answerValue: file.name, attachmentPath: file.name });
+      return;
+    }
     try {
-      setUploadingQuestionId(qId);
-      const res = await reportsService.uploadReportAttachment(file);
-      setAnswers((prev) => ({
-        ...prev,
-        [qId]: { ...prev[qId], attachmentPath: res.filePath, answerValue: res.filePath },
-      }));
-      toast.success('File uploaded successfully');
+      setUploading(questionId);
+      const { filePath } = await reportsService.uploadReportAttachment(file);
+      setAnswer(questionId, { answerValue: filePath, attachmentPath: filePath });
+      toast.success(t('reports.form.uploaded'));
     } catch (err) {
       console.error(err);
-      toast.error('Failed to upload file attachment');
+      toast.error(t('reports.form.uploadFailed'));
     } finally {
-      setUploadingQuestionId(null);
+      setUploading(null);
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const submit = (e: React.FormEvent) => {
     e.preventDefault();
-
-    // Validate required questions
-    for (const q of template.questions) {
-      if (q.isRequired) {
-        const ans = answers[q.id];
-        const val = ans?.answerValue?.trim() || ans?.attachmentPath?.trim();
-        if (!val) {
-          toast.error(`Question "${q.questionText}" is required.`);
-          return;
-        }
-      }
+    const empty = questions
+      .filter((q) => q.isRequired && !(answers[q.id]?.answerValue?.trim() || answers[q.id]?.attachmentPath?.trim()))
+      .map((q) => q.id);
+    setMissing(empty);
+    if (empty.length > 0) {
+      const first = formRef.current?.querySelector<HTMLElement>(`#question-${empty[0]}`);
+      first?.scrollIntoView({ block: 'center' });
+      first?.querySelector<HTMLElement>('input, textarea, select')?.focus({ preventScroll: true });
+      return;
     }
-
-    const payload: StudentAnswerDto[] = template.questions.map((q) => {
-      const data = answers[q.id];
-      const val = data?.answerValue ?? data?.attachmentPath ?? '';
-      return {
-        questionId: q.id,
-        answerValue: val,
-        attachmentPath: data?.attachmentPath,
-      };
-    });
-
-    onSubmit(payload);
+    onSubmit?.(
+      questions.map((q) => {
+        const answer = answers[q.id];
+        return {
+          questionId: q.id,
+          answerValue: answer?.answerValue ?? answer?.attachmentPath ?? '',
+          attachmentPath: answer?.attachmentPath,
+        };
+      }),
+    );
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="space-y-1 pb-4 border-b border-slate-100 dark:border-slate-800">
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white">{template.title}</h2>
-        {template.description && (
-          <p className="text-xs text-slate-500 dark:text-slate-400">{template.description}</p>
-        )}
-      </div>
-
-      <div className="space-y-6">
-        {template.questions.map((q, idx) => {
-          const currentAns = answers[q.id]?.answerValue || '';
+    <form id={id} ref={formRef} onSubmit={submit} noValidate>
+      <ol className="space-y-9">
+        {questions.map((q, index) => {
+          const value = answers[q.id]?.answerValue ?? '';
+          const labelId = `question-${q.id}-label`;
+          const noteId = `question-${q.id}-note`;
+          const invalid = missing.includes(q.id);
+          const common = {
+            'aria-labelledby': labelId,
+            'aria-describedby': invalid ? noteId : undefined,
+            'aria-invalid': invalid || undefined,
+          };
+          const set = (next: string) => setAnswer(q.id, { answerValue: next });
 
           return (
-            <div key={q.id} className="p-4 rounded-xl border border-slate-200/80 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-900/40 space-y-3">
-              <div className="flex items-start justify-between gap-2">
-                <label className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                  {idx + 1}. {q.questionText}
-                  {q.isRequired && <span className="text-rose-500 ml-1">*</span>}
-                </label>
-              </div>
+            <li key={q.id} id={`question-${q.id}`}>
+              <p id={labelId} className="mb-3 flex gap-2.5 font-medium">
+                <span className="relative top-px font-display font-semibold text-ink-soft">{index + 1}</span>
+                <span className="min-w-0">
+                  <bdi>{q.questionText}</bdi>
+                  {!q.isRequired && <span className="ms-2 text-sm font-normal text-ink-soft">{t('form.optional')}</span>}
+                </span>
+              </p>
 
-              {/* Render Question Input by Type */}
-              {q.questionType === enQuestionType.Text && (
-                <textarea
-                  rows={3}
-                  value={currentAns}
-                  onChange={(e) => updateAnswerValue(q.id, e.target.value)}
-                  placeholder="Enter your response..."
-                  className="w-full text-xs rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-3 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              {q.questionType === enQuestionType.Text && <Textarea dir="auto" value={value} onChange={(e) => set(e.target.value)} {...common} />}
+
+              {(q.questionType === enQuestionType.MultipleChoice || q.questionType === enQuestionType.Checkbox) && (
+                <Choices
+                  options={(q.options || []).map((option) => ({ value: option, label: option }))}
+                  value={value}
+                  onChange={set}
+                  invalid={invalid}
+                  labelledBy={labelId}
+                  describedBy={invalid ? noteId : undefined}
                 />
-              )}
-
-              {q.questionType === enQuestionType.MultipleChoice && (
-                <div className="space-y-2">
-                  {(q.options || []).map((opt, oIdx) => (
-                    <label key={oIdx} className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300 cursor-pointer">
-                      <input
-                        type="radio"
-                        name={`question-${q.id}`}
-                        value={opt}
-                        checked={currentAns === opt}
-                        onChange={() => updateAnswerValue(q.id, opt)}
-                        className="text-indigo-600 focus:ring-indigo-500"
-                      />
-                      <span>{opt}</span>
-                    </label>
-                  ))}
-                </div>
               )}
 
               {q.questionType === enQuestionType.Dropdown && (
                 <Select
-                  value={currentAns}
-                  onChange={(e) => updateAnswerValue(q.id, e.target.value)}
-                  placeholder="Select option"
-                  options={(q.options || []).map((opt) => ({ value: opt, label: opt }))}
+                  value={value}
+                  onChange={(e) => set(e.target.value)}
+                  placeholder={t('reports.form.choose')}
+                  options={(q.options || []).map((option) => ({ value: option, label: option }))}
+                  {...common}
                 />
               )}
 
               {q.questionType === enQuestionType.RatingScale && (
-                <div className="flex items-center gap-2">
-                  {[1, 2, 3, 4, 5].map((score) => (
-                    <button
-                      key={score}
-                      type="button"
-                      onClick={() => updateAnswerValue(q.id, String(score))}
-                      className={`p-2 rounded-lg border flex items-center gap-1 text-xs font-bold transition-all ${
-                        currentAns === String(score)
-                          ? 'bg-amber-500 text-white border-amber-500 shadow-md'
-                          : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100'
-                      }`}
-                    >
-                      <Star className="w-4 h-4" />
-                      <span>{score}</span>
-                    </button>
-                  ))}
-                </div>
+                <Scale
+                  value={value ? Number(value) : null}
+                  onChange={(n) => set(String(n))}
+                  words={words}
+                  line="student"
+                  labelledBy={labelId}
+                  invalid={invalid}
+                  describedBy={invalid ? noteId : undefined}
+                />
               )}
 
               {q.questionType === enQuestionType.Boolean && (
-                <div className="flex items-center gap-3">
-                  {['Yes', 'No'].map((opt) => (
-                    <button
-                      key={opt}
-                      type="button"
-                      onClick={() => updateAnswerValue(q.id, opt)}
-                      className={`px-4 py-2 rounded-lg border text-xs font-bold transition-all ${
-                        currentAns === opt
-                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-md'
-                          : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
-                      }`}
-                    >
-                      {opt}
-                    </button>
-                  ))}
-                </div>
+                <Choices
+                  inline
+                  options={YES_NO.map((option) => ({ value: option, label: t(`reports.form.${option}`) }))}
+                  value={value}
+                  onChange={set}
+                  invalid={invalid}
+                  labelledBy={labelId}
+                  describedBy={invalid ? noteId : undefined}
+                />
               )}
 
               {q.questionType === enQuestionType.Date && (
-                <Input
-                  type="date"
-                  value={currentAns}
-                  onChange={(e) => updateAnswerValue(q.id, e.target.value)}
-                  leftIcon={<Calendar className="w-4 h-4" />}
-                />
+                <Input type="date" value={value} onChange={(e) => set(e.target.value)} wrapClassName="max-w-60" {...common} />
               )}
 
               {q.questionType === enQuestionType.Time && (
-                <Input
-                  type="time"
-                  value={currentAns}
-                  onChange={(e) => updateAnswerValue(q.id, e.target.value)}
-                  leftIcon={<Clock className="w-4 h-4" />}
-                />
+                <Input type="time" value={value} onChange={(e) => set(e.target.value)} wrapClassName="max-w-60" {...common} />
               )}
 
               {q.questionType === enQuestionType.FileUpload && (
-                <div className="space-y-2">
-                  <input
-                    type="file"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) handleFileUpload(q.id, file);
-                    }}
-                    className="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-slate-800 dark:file:text-indigo-400"
-                  />
-                  {answers[q.id]?.attachmentPath && (
-                    <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold">
-                      ✓ File attached: {answers[q.id]?.attachmentPath}
-                    </p>
-                  )}
-                </div>
+                <FileInput
+                  labelledBy={labelId}
+                  file={null}
+                  onChange={(file) => upload(q.id, file)}
+                  storedName={fileNameOf(answers[q.id]?.attachmentPath) || undefined}
+                  busy={uploading === q.id}
+                  invalid={invalid}
+                />
               )}
-            </div>
+
+              {invalid && (
+                <p id={noteId} className="mt-2 text-sm font-medium text-stop-ink">
+                  {t('reports.form.answerThis')}
+                </p>
+              )}
+            </li>
           );
         })}
-      </div>
-
-      <div className="flex justify-end gap-2 pt-4 border-t border-slate-100 dark:border-slate-800">
-        <Button variant="ghost" onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button type="submit" isLoading={isLoading}>
-          Submit Report
-        </Button>
-      </div>
+      </ol>
     </form>
   );
 };

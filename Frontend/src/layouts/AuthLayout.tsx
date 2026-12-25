@@ -1,96 +1,52 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Moon, Sun, Globe, GraduationCap, CheckCircle2, ShieldCheck, FileCheck } from 'lucide-react';
-import { useThemeStore } from '../store/useThemeStore';
+import { Logo } from '../components/brand/Logo';
+import { Preferences } from '../components/brand/Preferences';
+import { RouteMap } from '../components/brand/RouteMap';
 
-export const AuthLayout: React.FC = () => {
-  const { t, i18n } = useTranslation();
-  const { theme, toggleTheme } = useThemeStore();
-
-  const toggleLanguage = () => {
-    const nextLang = i18n.language === 'ar' ? 'en' : 'ar';
-    i18n.changeLanguage(nextLang);
-  };
+/** The page title sits on the student line, which runs on into the map beside it. */
+export const AuthHeading: React.FC<{ title: string; lead: string }> = ({ title, lead }) => {
+  const { t } = useTranslation();
+  const app = t('common.appName');
+  useEffect(() => {
+    document.title = `${title} | ${app}`;
+  }, [title, app]);
 
   return (
-    <div className="min-h-screen flex flex-col lg:flex-row bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans">
-      {/* Left Visual Branding Panel */}
-      <div className="lg:w-1/2 bg-gradient-to-br from-indigo-900 via-indigo-800 to-slate-900 text-white p-8 lg:p-12 flex flex-col justify-between relative overflow-hidden">
-        {/* Subtle Background Geometric Accents */}
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none" />
-
-        {/* Top Header */}
-        <div className="relative z-10 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-white/10 backdrop-blur-md rounded-xl border border-white/20">
-              <GraduationCap className="w-7 h-7 text-emerald-400" />
-            </div>
-            <div>
-              <h1 className="text-lg font-bold tracking-tight">{t('common.appName')}</h1>
-              <p className="text-xs text-indigo-200">{t('auth.brandingSubtitle')}</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={toggleLanguage}
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/10 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors"
-              title={t('common.language')}
-            >
-              <Globe className="w-4 h-4 text-emerald-400" />
-              <span>{i18n.language.toUpperCase()}</span>
-            </button>
-            <button
-              onClick={toggleTheme}
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 border border-white/10 text-white transition-colors"
-              title={t('common.theme')}
-            >
-              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-300" />}
-            </button>
-          </div>
-        </div>
-
-        {/* Hero Banner Content */}
-        <div className="relative z-10 my-auto py-12 space-y-6 max-w-xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
-            <ShieldCheck className="w-4 h-4" /> {t('auth.brandingBadge')}
-          </div>
-
-          <h2 className="text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight text-white">
-            {t('auth.brandingTitle')}
-          </h2>
-
-          <p className="text-sm text-indigo-200/90 leading-relaxed">
-            {t('auth.brandingDescription')}
-          </p>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur-xs">
-              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-              <span className="text-xs font-medium text-indigo-100">{t('auth.featureRbac')}</span>
-            </div>
-            <div className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10 backdrop-blur-xs">
-              <FileCheck className="w-5 h-5 text-emerald-400 shrink-0" />
-              <span className="text-xs font-medium text-indigo-100">{t('auth.featureReports')}</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Footer info */}
-        <div className="relative z-10 pt-6 border-t border-white/10 text-xs text-indigo-300/80 flex items-center justify-between">
-          <span>&copy; {new Date().getFullYear()} {t('common.appName')}</span>
-          <span>v1.0.0</span>
-        </div>
+    <>
+      <div className="auth-heading">
+        <h1 className="font-display text-3xl font-semibold">{title}</h1>
+        <span className="auth-heading__line" aria-hidden />
+        <span className="auth-heading__marker" aria-hidden />
       </div>
+      <p className="mt-9 max-w-md text-ink-soft">{lead}</p>
+    </>
+  );
+};
 
-      {/* Right Form Content Panel */}
-      <div className="lg:w-1/2 flex items-center justify-center p-6 sm:p-12">
-        <div className="w-full max-w-md">
-          <Outlet />
+export const AuthLayout: React.FC = () => {
+  const { t } = useTranslation();
+  return (
+    <div className="min-h-dvh lg:grid lg:grid-cols-[minmax(27rem,2fr)_3fr]">
+      <main className="relative px-(--auth-gutter) pb-16">
+        <div className="-mx-(--auth-gutter) flex h-(--bar-height) items-center justify-between bg-header px-(--auth-gutter) lg:absolute lg:inset-x-0 lg:top-9 lg:mx-0 lg:h-auto lg:bg-transparent">
+          <Logo onDark className="lg:hidden" />
+          <Logo className="hidden lg:inline-flex" />
+          <div className="-me-2.5 lg:hidden">
+            <Preferences onDark />
+          </div>
         </div>
-      </div>
+        <Outlet />
+      </main>
+
+      <aside className="relative hidden overflow-hidden bg-header lg:block">
+        <RouteMap className="absolute inset-0" />
+        <div className="absolute end-6 top-6">
+          <Preferences onDark />
+        </div>
+        <p className="absolute end-10 top-24 w-[min(23rem,46%)] font-display text-xl leading-snug font-medium text-header-ink">{t('map.caption')}</p>
+      </aside>
     </div>
   );
 };
