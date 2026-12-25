@@ -15,12 +15,10 @@ namespace summer_training_app.Controllers.Reports
     public class ReportsController : ControllerBase
     {
         private readonly IReportsService _reportsService;
-        private readonly IFilesService _filesService;
 
-        public ReportsController(IReportsService reportsService, IFilesService filesService)
+        public ReportsController(IReportsService reportsService)
         {
             _reportsService = reportsService;
-            _filesService = filesService;
         }
 
         [HttpPost("create-report")]
@@ -253,7 +251,7 @@ namespace summer_training_app.Controllers.Reports
                 return this.UnauthorizedProblem();
             }
 
-            var result = await _filesService.UploadFileAsync(file, "report_attachments");
+            var result = await _reportsService.UploadAttachmentAsync(file, userId.Value);
             if (result.IsFailure)
             {
                 return this.ToProblemDetails(result.Error);
@@ -313,7 +311,7 @@ namespace summer_training_app.Controllers.Reports
                 return this.UnauthorizedProblem();
             }
 
-            var result = await _filesService.DownloadFileAsync(filePath);
+            var result = await _reportsService.DownloadAttachmentAsync(filePath, userId.Value);
             if (result.IsFailure)
             {
                 return this.ToProblemDetails(result.Error);
