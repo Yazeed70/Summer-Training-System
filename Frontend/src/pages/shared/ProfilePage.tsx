@@ -101,7 +101,9 @@ const PasswordForm: React.FC = () => {
     }
     try {
       setBusy(true);
-      await userService.updateUserProfile({ currentPassword: values.current, newPassword: values.next });
+      // The API saves the name and the password together and refuses a change without a name, so send the saved one along
+      const { name } = await userService.getUserProfile();
+      await userService.updateUserProfile({ name, currentPassword: values.current, newPassword: values.next });
       toast.success(t('account.passwordSaved'));
       setValues(empty);
     } catch (err) {
