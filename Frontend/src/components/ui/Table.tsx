@@ -38,7 +38,7 @@ export function Table<T>({ columns, data, keyExtractor, label, isLoading = false
   }
 
   return (
-    <div className={cn('w-full overflow-x-auto rounded-b-[17px]', className)} aria-busy={isLoading || undefined}>
+    <div className={cn('w-full overflow-x-auto rounded-b-[15px]', className)} aria-busy={isLoading || undefined}>
       <table className="records" aria-label={label}>
         <thead>
           <tr>

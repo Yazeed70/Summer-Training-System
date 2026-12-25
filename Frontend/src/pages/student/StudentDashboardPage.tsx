@@ -21,7 +21,6 @@ import {
   RequestStatus,
   RowTitle,
   Section,
-  Sign,
   Skeleton,
   Table,
 } from '../../components/ui';
@@ -91,7 +90,7 @@ export const StudentDashboardPage: React.FC = () => {
     {
       header: t('student.requests.company'),
       role: 'lead',
-      cell: (r) => <RowTitle mark={<Avatar place name={r.companyName} line="company" />} title={r.companyName || t('student.requests.noCompany')} onOpen={() => opened.open(r)} />,
+      cell: (r) => <RowTitle mark={<Avatar place name={r.companyName} />} title={r.companyName || t('student.requests.noCompany')} onOpen={() => opened.open(r)} />,
     },
     { header: t('student.requests.dates'), cell: (r) => formatDateRange(r.startDate, r.endDate) || t('common.notGiven') },
     { header: t('student.requests.sent'), cell: (r) => formatDate(r.createdAt, t('common.notGiven')) },
@@ -114,43 +113,41 @@ export const StudentDashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <Sign>
+      {loading ? (
+        <div aria-busy="true">
+          <PageHeader title={t('nav.myTraining')} />
+          <Skeleton className="mt-3 h-5 w-72 max-w-full" />
+        </div>
+      ) : (
+        <PageHeader
+          title={headline}
+          tabTitle={t('nav.myTraining')}
+          lead={t(`student.home.${stage}Lead`, values)}
+          actions={
+            !hasPending && (
+              <Button icon={<Plus />} onClick={() => setFormOpen(true)}>
+                {t('student.requests.new')}
+              </Button>
+            )
+          }
+        />
+      )}
+
+      <div className="panel p-(--pad) sm:py-7">
         {loading ? (
-          <div aria-busy="true">
-            <PageHeader title={t('nav.myTraining')} />
-            <Skeleton className="mt-3 h-5 w-72 max-w-full" />
-          </div>
+          <Skeleton className="h-24 w-full" />
         ) : (
-          <PageHeader
-            title={headline}
-            tabTitle={t('nav.myTraining')}
-            lead={t(`student.home.${stage}Lead`, values)}
-            actions={
-              !hasPending && (
-                <Button icon={<Plus />} onClick={() => setFormOpen(true)}>
-                  {t('student.requests.new')}
-                </Button>
-              )
-            }
+          <TrainingTrack
+            stage={stage}
+            company={company}
+            requestedAt={latest?.createdAt}
+            startDate={onLine ? training?.startDate : latest?.startDate}
+            endDate={onLine ? training?.endDate : latest?.endDate}
+            weeks={training?.durationInWeeks}
+            currentWeek={training?.currentWeek}
           />
         )}
-
-        <div className="mt-10 sm:mt-12">
-          {loading ? (
-            <Skeleton className="h-24 w-full" />
-          ) : (
-            <TrainingTrack
-              stage={stage}
-              company={company}
-              requestedAt={latest?.createdAt}
-              startDate={onLine ? training?.startDate : latest?.startDate}
-              endDate={onLine ? training?.endDate : latest?.endDate}
-              weeks={training?.durationInWeeks}
-              currentWeek={training?.currentWeek}
-            />
-          )}
-        </div>
-      </Sign>
+      </div>
 
       <Section
         flush

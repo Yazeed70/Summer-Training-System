@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Building2, GraduationCap, Landmark } from 'lucide-react';
 import { userService } from '../../api/userService';
 import { lookupsService, LookupItem } from '../../api/lookupsService';
 import { UpgradeRequestDetailsDto } from '../../types/dashboard';
 import { enRoles } from '../../types/enums';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useLoad } from '../../hooks/useLoad';
-import { partyOf, requestState, roleKey } from '../../lib/status';
+import { requestState, roleKey } from '../../lib/status';
 import { formatDate } from '../../lib/format';
-import { Avatar, Button, Column, PageHeader, RequestStatus, RowActions, RowTitle, Section, Skeleton, Table } from '../../components/ui';
+import { Avatar, Button, Column, PageHeader, RequestStatus, RowActions, RowTitle, Section, Skeleton, Table, Tile } from '../../components/ui';
 import { Steps } from '../../components/brand/Steps';
 import { organisationOf, reviewerLine, RoleRequestSheet } from '../../components/requests/RoleRequest';
 import { RoleRequestForm, RoleRequestKind } from '../../components/requests/RoleRequestForm';
@@ -52,7 +53,7 @@ export const UserUpgradesPage: React.FC = () => {
       role: 'lead',
       cell: (r) => (
         <RowTitle
-          mark={<Avatar place name={organisationOf(r)} line={partyOf(r.requestedRole)} />}
+          mark={<Avatar place name={organisationOf(r)} />}
           title={t(`roles.${roleKey(r.requestedRole)}`)}
           sub={<bdi>{organisationOf(r)}</bdi>}
           onOpen={() => setDetails(r)}
@@ -85,7 +86,7 @@ export const UserUpgradesPage: React.FC = () => {
       />
 
       {loading ? (
-        <Skeleton className="h-36 w-full rounded-[18px]" />
+        <Skeleton className="h-36 w-full rounded-2xl" />
       ) : (
         latest && (
           <LatestRoleRequest
@@ -104,20 +105,25 @@ export const UserUpgradesPage: React.FC = () => {
         <div className="grid gap-6 md:grid-cols-2 md:grid-rows-[repeat(5,auto)] md:gap-y-0">
           {KINDS.map((kind) => (
             <section key={kind} className="panel grid content-start justify-items-start p-(--pad) md:row-span-5 md:grid-rows-subgrid">
-              <div className="mb-5 flex h-2 w-full gap-px overflow-hidden rounded-full" aria-hidden>
+              <div className="mb-4 flex gap-2">
                 {kind === 'student' ? (
-                  <span className="flex-1 bg-student" />
+                  <Tile tone="student">
+                    <GraduationCap />
+                  </Tile>
                 ) : (
                   <>
-                    <span className="flex-1 bg-college" />
-                    <span className="flex-1 bg-company" />
+                    <Tile tone="college">
+                      <Landmark />
+                    </Tile>
+                    <Tile tone="company">
+                      <Building2 />
+                    </Tile>
                   </>
                 )}
               </div>
-              <h2 className="font-display text-xl font-semibold">{t(`roleRequest.${kind}.title`)}</h2>
+              <h2 className="text-xl font-bold">{t(`roleRequest.${kind}.title`)}</h2>
               <p className="mt-1 mb-6 max-w-prose text-ink-soft">{t(`roleRequest.${kind}.body`)}</p>
               <Steps
-                line={kind}
                 items={(['send', 'review', 'start'] as const).map((step) => ({
                   title: t(`roleRequest.${kind}.steps.${step}.title`),
                   body: t(`roleRequest.${kind}.steps.${step}.body`),

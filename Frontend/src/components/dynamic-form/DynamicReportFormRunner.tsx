@@ -99,7 +99,7 @@ export const DynamicReportFormRunner: React.FC<DynamicReportFormRunnerProps> = (
           return (
             <li key={q.id} id={`question-${q.id}`}>
               <p id={labelId} className="mb-3 flex gap-2.5 font-medium">
-                <span className="relative top-px font-display font-semibold text-ink-soft">{index + 1}</span>
+                <span className="font-semibold text-ink-soft">{index + 1}</span>
                 <span className="min-w-0">
                   <bdi>{q.questionText}</bdi>
                   {!q.isRequired && <span className="ms-2 text-sm font-normal text-ink-soft">{t('form.optional')}</span>}

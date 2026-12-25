@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Plus, UserPlus } from 'lucide-react';
+import { ClipboardCheck, GraduationCap, LayoutTemplate, Plus, UserPlus } from 'lucide-react';
 import { companyService } from '../../api/companyService';
 import { reportsService } from '../../api/reportsService';
 import { CompanyDetailsDto, CompanyStudentsListDto } from '../../types/dashboard';
@@ -10,10 +10,10 @@ import { formatDate, isolate, matches } from '../../lib/format';
 import {
   Aside,
   Avatar,
+  Board,
   buttonClass,
   Column,
   DetailList,
-  Figures,
   LoadFailed,
   NoMatches,
   Notice,
@@ -22,7 +22,6 @@ import {
   RowTitle,
   SearchField,
   Section,
-  Sign,
   Skeleton,
   StatusMark,
   Table,
@@ -73,7 +72,7 @@ export const CompanyDashboardPage: React.FC = () => {
     {
       header: t('company.trainees.trainee'),
       role: 'lead',
-      cell: (s) => <RowTitle mark={<Avatar name={s.studentName} line="student" />} title={s.studentName} onOpen={() => openProfile(s)} />,
+      cell: (s) => <RowTitle mark={<Avatar name={s.studentName} />} title={s.studentName} onOpen={() => openProfile(s)} />,
     },
     { header: t('company.trainees.college'), cell: (s) => <bdi>{s.collegeName || t('common.notGiven')}</bdi> },
     { header: t('company.trainees.major'), cell: (s) => <bdi>{s.major || t('common.notGiven')}</bdi> },
@@ -91,35 +90,32 @@ export const CompanyDashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <Sign>
-        <PageHeader
-          title={loading ? t('nav.overview') : profile?.name || t('nav.overview')}
-          tabTitle={t('nav.overview')}
-          lead={loading ? undefined : t('reports.evaluations.lead', { count: toGrade.length })}
-          onRefresh={reload}
-          actions={
-            <>
-              <Link to="/company/templates?new=1" className={buttonClass('outline')}>
-                <Plus className="size-[1.125em]" aria-hidden />
-                {t('college.home.newTemplate')}
-              </Link>
-              <Link to="/company/trainees?new=1" className={buttonClass()}>
-                <UserPlus className="size-[1.125em]" aria-hidden />
-                {t('company.assign.action')}
-              </Link>
-            </>
-          }
-        />
-        <Figures
-          board
-          loading={loading}
-          items={[
-            { label: t('nav.trainees'), value: trainees.length, to: '/company/trainees' },
-            { label: t('nav.templates'), value: templates, to: '/company/templates' },
-            { label: t('company.home.reports'), value: reports.length, to: REPORTS },
-          ]}
-        />
-      </Sign>
+      <PageHeader
+        title={loading ? t('nav.overview') : profile?.name || t('nav.overview')}
+        tabTitle={t('nav.overview')}
+        lead={loading ? undefined : t('reports.evaluations.lead', { count: toGrade.length })}
+        onRefresh={reload}
+        actions={
+          <>
+            <Link to="/company/templates?new=1" className={buttonClass('outline')}>
+              <Plus className="size-[1.125em]" aria-hidden />
+              {t('college.home.newTemplate')}
+            </Link>
+            <Link to="/company/trainees?new=1" className={buttonClass()}>
+              <UserPlus className="size-[1.125em]" aria-hidden />
+              {t('company.assign.action')}
+            </Link>
+          </>
+        }
+      />
+      <Board
+        loading={loading}
+        items={[
+          { label: t('nav.trainees'), value: trainees.length, to: '/company/trainees', icon: <GraduationCap />, tone: 'student' },
+          { label: t('nav.templates'), value: templates, to: '/company/templates', icon: <LayoutTemplate /> },
+          { label: t('company.home.reports'), value: reports.length, to: REPORTS, icon: <ClipboardCheck /> },
+        ]}
+      />
 
       {profile && !profile.isApproved && (
         <Notice tone="company" title={t('organisation.company.pending')}>
@@ -130,7 +126,6 @@ export const CompanyDashboardPage: React.FC = () => {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Queue
           title={t('company.home.toGrade')}
-          line="company"
           loading={loading}
           action={t('company.home.grade')}
           to={REPORTS}

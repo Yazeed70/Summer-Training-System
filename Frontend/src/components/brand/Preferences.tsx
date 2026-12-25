@@ -17,7 +17,7 @@ export const Preferences: React.FC = () => {
         type="button"
         onClick={toggleLanguage}
         lang={otherLang}
-        className="h-10 rounded-full px-3.5 text-sm font-medium transition-colors hover:bg-haze-deep"
+        className="h-10 rounded-xl px-3 text-sm font-medium transition-colors hover:bg-haze-deep"
       >
         {otherLanguage}
       </button>

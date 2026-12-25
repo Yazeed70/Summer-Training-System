@@ -6,7 +6,7 @@ import { UpgradeRequestsListDto } from '../../types/dashboard';
 import { useDetails } from '../../hooks/useDetails';
 import { useLinkParam } from '../../hooks/useLinkParam';
 import { useLoad } from '../../hooks/useLoad';
-import { partyOf, requestState, roleKey, type RequestState } from '../../lib/status';
+import { requestState, roleKey, type RequestState } from '../../lib/status';
 import { formatDate, isolate, matches } from '../../lib/format';
 import {
   Avatar,
@@ -77,7 +77,7 @@ export const AdminUpgradesPage: React.FC = () => {
       role: 'lead',
       cell: (r) => (
         <RowTitle
-          mark={<Avatar name={r.userName} line={partyOf(r.requestedRole)} />}
+          mark={<Avatar name={r.userName} />}
           title={r.userName}
           sub={r.createdAt && t('roleRequest.sentOn', { date: formatDate(r.createdAt) })}
           onOpen={() => open(r)}

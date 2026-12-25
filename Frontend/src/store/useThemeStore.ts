@@ -23,7 +23,7 @@ const paint = (theme: Theme) => {
   root.classList.toggle('dark', theme === 'dark');
   // Scrollbars, dropdown lists and date pickers are drawn by the browser and follow this.
   root.style.colorScheme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#181e27' : '#ffffff');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#1f292b' : '#f4f5f1');
 };
 
 let running: ViewTransition | undefined;

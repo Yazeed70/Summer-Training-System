@@ -29,13 +29,13 @@ export function FilterTabs<T extends string>({ label, value, onChange, options, 
             aria-pressed={selected}
             onClick={() => onChange(option.value)}
             className={cn(
-              'inline-flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium transition-colors duration-150',
+              'inline-flex h-10 items-center gap-2 rounded-xl px-3.5 text-sm font-medium transition-colors duration-150',
               selected ? 'bg-action-soft text-action-text' : 'text-ink-soft hover:bg-haze-deep hover:text-ink',
             )}
           >
             {option.label}
             {option.count !== undefined && (
-              <span className={cn('relative top-px font-display font-semibold', !selected && 'text-ink')}>{option.count}</span>
+              <span className={cn('font-semibold', !selected && 'text-ink')}>{option.count}</span>
             )}
           </button>
         );

@@ -1,11 +1,9 @@
 import React, { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Logo } from '../components/brand/Logo';
-import { Preferences } from '../components/brand/Preferences';
+import { PublicHeader } from '../components/brand/PublicHeader';
 import { RouteMap } from '../components/brand/RouteMap';
 
-/** The page title sits on the student line, which runs on into the map beside it. */
 export const AuthHeading: React.FC<{ title: string; lead: string }> = ({ title, lead }) => {
   const { t } = useTranslation();
   const app = t('common.appName');
@@ -15,37 +13,21 @@ export const AuthHeading: React.FC<{ title: string; lead: string }> = ({ title, 
 
   return (
     <>
-      <div className="auth-heading">
-        <h1 className="font-display text-3xl font-semibold">{title}</h1>
-        <span className="auth-heading__line" aria-hidden />
-        <span className="auth-heading__marker" aria-hidden />
-      </div>
-      <p className="mt-9 max-w-md text-ink-soft">{lead}</p>
+      <h1 className="text-3xl font-bold">{title}</h1>
+      <p className="mt-2 text-ink-soft">{lead}</p>
     </>
   );
 };
 
-export const AuthLayout: React.FC = () => {
-  const { t } = useTranslation();
-  return (
-    <div className="min-h-dvh bg-canvas lg:grid lg:grid-cols-[minmax(27rem,2fr)_3fr]">
-      <main className="relative px-(--auth-gutter) pb-16">
-        <div className="-mx-(--auth-gutter) flex h-(--bar-height) items-center justify-between border-b border-rule px-(--auth-gutter) lg:absolute lg:inset-x-0 lg:top-9 lg:mx-0 lg:h-auto lg:border-0">
-          <Logo />
-          <div className="-me-2.5 lg:hidden">
-            <Preferences />
-          </div>
-        </div>
+/** The form on a card. With room beside it, the student line leaves the card and runs through the training. */
+export const AuthLayout: React.FC = () => (
+  <div className="flex min-h-dvh flex-col">
+    <PublicHeader />
+    <div className="relative flex-1 px-(--gutter) pt-8 pb-16 sm:pt-14">
+      <main className="auth-card">
         <Outlet />
       </main>
-
-      <aside className="relative hidden overflow-hidden bg-map lg:block">
-        <RouteMap className="absolute inset-0" />
-        <div className="absolute end-6 top-6">
-          <Preferences />
-        </div>
-        <p className="absolute end-10 top-24 w-[min(23rem,46%)] font-display text-xl leading-snug font-medium">{t('map.caption')}</p>
-      </aside>
+      <RouteMap className="absolute inset-y-0 end-0 start-[calc(var(--gutter)+var(--auth-card))] hidden overflow-hidden lg:block" />
     </div>
-  );
-};
+  </div>
+);

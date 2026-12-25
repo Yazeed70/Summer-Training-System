@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { cn } from '../../lib/cn';
 import { IconButton } from './Button';
 import { Skeleton } from './Skeleton';
+import { Tile, type TileTone } from './Tile';
 
 const RefreshButton: React.FC<{ onRefresh: () => Promise<boolean> }> = ({ onRefresh }) => {
   const { t } = useTranslation();
@@ -45,7 +46,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({ title, lead, actions, ta
     <header className="flex flex-col gap-x-8 gap-y-5 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0">
         {/* Inline, so that the refresh button follows the last word when a long name wraps. */}
-        <div className="font-display text-2xl font-semibold text-balance sm:text-3xl">
+        <div className="text-2xl font-bold text-balance sm:text-3xl">
           <h1 className="inline">{title}</h1>
           {onRefresh && <RefreshButton onRefresh={onRefresh} />}
         </div>
@@ -71,7 +72,7 @@ export const Section: React.FC<SectionProps> = ({ title, hint, actions, classNam
   <section id={id} className={cn('panel min-w-0', !flush && 'p-(--pad)', className)}>
     <div className={cn('flex flex-wrap items-center justify-between gap-x-6 gap-y-3', flush ? 'px-(--pad) pt-5 pb-4' : 'mb-5')}>
       <div className="min-w-0">
-        <h2 className="font-display text-xl font-semibold">{title}</h2>
+        <h2 className="text-xl font-bold">{title}</h2>
         {hint && <p className="mt-1 max-w-[62ch] text-sm text-ink-soft">{hint}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -83,13 +84,10 @@ export const Section: React.FC<SectionProps> = ({ title, hint, actions, classNam
 /** Supporting information next to the main content. */
 export const Aside: React.FC<{ title?: string; className?: string; children: React.ReactNode }> = ({ title, className, children }) => (
   <aside className={cn('panel p-(--pad)', className)}>
-    {title && <h2 className="mb-3 font-display text-lg font-semibold">{title}</h2>}
+    {title && <h2 className="mb-3 text-lg font-bold">{title}</h2>}
     {children}
   </aside>
 );
-
-/** The top of an overview: where you are and what is waiting, on a sign in the colour of your line. */
-export const Sign: React.FC<{ children: React.ReactNode }> = ({ children }) => <div className="sign">{children}</div>;
 
 export interface Figure {
   label: string;
@@ -97,30 +95,46 @@ export interface Figure {
   to?: string;
 }
 
-/** Counts, each a way into its list. On a sign they share its full width. */
-export const Figures: React.FC<{ items: Figure[]; loading?: boolean; board?: boolean; className?: string }> = ({ items, loading, board, className }) => (
-  <dl
-    className={cn(
-      'grid grid-cols-2 gap-x-8 gap-y-6',
-      board ? 'sign__board sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none' : 'sm:flex sm:flex-wrap sm:gap-x-12',
-      className,
-    )}
-  >
+const FigureLabel: React.FC<Pick<Figure, 'label' | 'to'>> = ({ label, to }) =>
+  to ? (
+    <Link
+      to={to}
+      className="underline decoration-field decoration-1 underline-offset-4 after:absolute after:inset-0 hover:text-ink hover:decoration-ink"
+    >
+      {label}
+    </Link>
+  ) : (
+    label
+  );
+
+/** Counts, each a way into its list. */
+export const Figures: React.FC<{ items: Figure[]; loading?: boolean; className?: string }> = ({ items, loading, className }) => (
+  <dl className={cn('grid grid-cols-2 gap-x-8 gap-y-6 sm:flex sm:flex-wrap sm:gap-x-12', className)}>
     {items.map(({ label, value, to }) => (
       <div key={label} className="relative flex flex-col">
         <dt className="order-2 text-sm text-ink-soft">
-          {to ? (
-            <Link
-              to={to}
-              className="underline decoration-field decoration-1 underline-offset-4 after:absolute after:inset-0 hover:text-ink hover:decoration-ink"
-            >
-              {label}
-            </Link>
-          ) : (
-            label
-          )}
+          <FigureLabel label={label} to={to} />
         </dt>
-        <dd className={cn('order-1 font-display font-semibold', board ? 'text-4xl leading-tight' : 'text-3xl')}>{loading ? <Skeleton className="my-1.5 h-7 w-12" /> : value}</dd>
+        <dd className="order-1 text-3xl font-bold">{loading ? <Skeleton className="my-1.5 h-7 w-12" /> : value}</dd>
+      </div>
+    ))}
+  </dl>
+);
+
+/** The counts of an overview, side by side on one card. The tint of each icon says whose count it is. */
+export const Board: React.FC<{ items: (Figure & { icon: React.ReactNode; tone?: TileTone })[]; loading?: boolean }> = ({ items, loading }) => (
+  <dl className="panel board">
+    {items.map(({ label, value, to, icon, tone }) => (
+      <div key={label} className="board__cell">
+        <dt className="contents">
+          <Tile tone={tone} className="board__icon">
+            {icon}
+          </Tile>
+          <span className="board__label">
+            <FigureLabel label={label} to={to} />
+          </span>
+        </dt>
+        <dd className="board__count">{loading ? <Skeleton className="my-1 h-6 w-10" /> : value}</dd>
       </div>
     ))}
   </dl>

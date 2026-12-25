@@ -61,7 +61,7 @@ export const StudentProfileSheet: React.FC<StudentProfileSheetProps> = ({ studen
     <Sheet
       isOpen={student !== null}
       onClose={onClose}
-      mark={<Avatar size="lg" name={profile?.name || student?.name} line="student" />}
+      mark={<Avatar size="lg" name={profile?.name || student?.name} />}
       title={<bdi>{profile?.name || student?.name}</bdi>}
       subtitle={profile?.username ? <bdi>@{profile.username}</bdi> : undefined}
       footer={footer}
@@ -106,7 +106,7 @@ export const StudentProfileSheet: React.FC<StudentProfileSheetProps> = ({ studen
             ]}
           />
           <section>
-            <h3 className="mb-3 font-display text-lg font-semibold">{t('people.training')}</h3>
+            <h3 className="mb-3 text-lg font-bold">{t('people.training')}</h3>
             {training ? (
               <div className="rounded-xl bg-haze p-4">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">

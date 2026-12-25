@@ -4,16 +4,19 @@ import { cn } from '../../lib/cn';
 
 type Point = [x: number, y: number];
 
-/** The student line enters the panel here. The heading beside it sits on the same line. */
-export const ENTRY_Y = 232;
+/** The student line comes out of the card here, level with its title. */
+const ENTRY_Y = 118;
 /** Distance between two lines that run side by side. */
-const LANE = 15;
+const LANE = 8.5;
 const DIAGONAL = LANE / 2 / Math.SQRT2;
 
-const LETTER: Point = [230, 292];
-const APPROVAL: Point = [330, 392];
-const FINAL: Point = [650, 712];
+// Below the point where the student line comes in
+const LETTER: Point = [230, 60];
+const APPROVAL: Point = [330, 160];
+const FINAL: Point = [650, 480];
 const WEEKS = 8;
+/** The bar over the page. */
+const HEADER = 64;
 
 const bend = (points: Point[], radius: number) => {
   let d = `M${points[0]}`;
@@ -43,8 +46,8 @@ export const RouteMap: React.FC<{ className?: string }> = ({ className }) => {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    // The panel grows with a long form, but the route should fit on the first screen.
-    const measure = () => setSize([el.clientWidth, Math.min(el.clientHeight, window.innerHeight)]);
+    // The space grows with a long form, but the route should fit on the first screen.
+    const measure = () => setSize([el.clientWidth, Math.min(el.clientHeight, window.innerHeight - el.offsetTop - HEADER)]);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
@@ -63,9 +66,9 @@ export const RouteMap: React.FC<{ className?: string }> = ({ className }) => {
   const narrow = w < 760;
   const scale = Math.max(
     0.5,
-    Math.min(1.35, (w - (narrow ? 56 : 230)) / FINAL[0], (h - ENTRY_Y - (narrow ? 100 : 64)) / (FINAL[1] - ENTRY_Y)),
+    Math.min(1.2, (w - (narrow ? 56 : 230)) / FINAL[0], (h - ENTRY_Y - (narrow ? 100 : 64)) / FINAL[1]),
   );
-  const at = ([x, y]: Point, dx = 0, dy = 0): Point => [x * scale + dx, ENTRY_Y + (y - ENTRY_Y) * scale + dy];
+  const at = ([x, y]: Point): Point => [x * scale, ENTRY_Y + y * scale];
 
   const letter = at(LETTER);
   const approval = at(APPROVAL);
@@ -92,7 +95,7 @@ export const RouteMap: React.FC<{ className?: string }> = ({ className }) => {
       className={cn('route-map__fade absolute w-max -translate-y-1/2 leading-snug text-ink', under && 'text-end')}
       style={wait(delay, { [under ? 'insetInlineEnd' : 'insetInlineStart']: under ? w - point[0] + dx : point[0] + dx, top: point[1] + dy })}
     >
-      <span className="block font-display text-lg font-semibold">{t(labelKey)}</span>
+      <span className="block text-lg font-bold">{t(labelKey)}</span>
       {scale > 0.68 && (
         <bdi lang={otherLang} className="text-sm text-ink-soft">
           {other(labelKey)}
@@ -104,7 +107,7 @@ export const RouteMap: React.FC<{ className?: string }> = ({ className }) => {
   const lineName = (labelKey: string, color: string, point: Point, delay: number, centred = false) => (
     <span
       className={cn(
-        'route-map__fade absolute -translate-y-1/2 rounded-full border-[5px] bg-canvas px-3 py-0.5 text-sm font-semibold text-ink',
+        'route-map__fade absolute -translate-y-1/2 rounded-full border-2 bg-canvas px-3 py-0.5 text-sm font-medium text-ink',
         centred && '-translate-x-1/2 rtl:translate-x-1/2',
       )}
       style={wait(delay, { borderColor: color, insetInlineStart: point[0], top: point[1] })}
@@ -127,8 +130,8 @@ export const RouteMap: React.FC<{ className?: string }> = ({ className }) => {
                 key={i}
                 className="route-map__fade"
                 d={`M${x - DIAGONAL} ${y + DIAGONAL}L${x + DIAGONAL} ${y - DIAGONAL}`}
-                stroke="var(--canvas)"
-                strokeWidth={7}
+                stroke="var(--page)"
+                strokeWidth={4}
                 strokeLinecap="round"
                 style={wait(0.8 + i * 0.06)}
               />
@@ -139,10 +142,11 @@ export const RouteMap: React.FC<{ className?: string }> = ({ className }) => {
                 key={i}
                 cx={x}
                 cy={y}
-                r={17}
+                r={12}
                 fill="var(--canvas)"
-                className="route-map__fade stroke-ink"
-                strokeWidth={6}
+                stroke="var(--action)"
+                className="route-map__fade"
+                strokeWidth={4.5}
                 style={wait([0.4, 0.65, 1.35][i])}
               />
             ))}
@@ -151,7 +155,7 @@ export const RouteMap: React.FC<{ className?: string }> = ({ className }) => {
           {weeks.map(([x, y], i) => (
             <span
               key={i}
-              className="route-map__fade absolute -translate-y-1/2 font-display text-sm font-semibold text-ink-soft"
+              className="route-map__fade absolute -translate-y-1/2 text-sm font-medium text-ink-soft"
               style={wait(0.8 + i * 0.06, { insetInlineStart: x - 33, top: y + 17 })}
             >
               {i + 1}
@@ -164,7 +168,7 @@ export const RouteMap: React.FC<{ className?: string }> = ({ className }) => {
           {narrow ? station(final, 'map.final', 1.4, -16, 50, true) : station(final, 'map.final', 1.4, 32, 0)}
 
           {lineName('map.student', 'var(--student)', [40, ENTRY_Y], 0.2)}
-          {lineName('map.company', 'var(--company)', [companyX, 116], 0.3, true)}
+          {lineName('map.company', 'var(--company)', [companyX, 48], 0.3, true)}
           {lineName('map.college', 'var(--college)', [w - 130, approval[1]], 0.3)}
         </>
       )}

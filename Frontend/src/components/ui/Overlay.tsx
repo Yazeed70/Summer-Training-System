@@ -27,7 +27,7 @@ const Header: React.FC<Pick<OverlayProps, 'title' | 'subtitle' | 'mark' | 'onClo
       <div className="flex min-w-0 items-center gap-4">
         {mark}
         <div className="min-w-0">
-          <h2 id={id} className="font-display text-xl font-semibold text-ink">
+          <h2 id={id} className="text-xl font-bold text-ink">
             {title}
           </h2>
           {subtitle && <div className="mt-1 text-sm text-ink-soft">{subtitle}</div>}
@@ -72,7 +72,7 @@ export const Dialog: React.FC<OverlayProps & { size?: keyof typeof dialogWidths 
         aria-labelledby={id}
         tabIndex={-1}
         className={cn(
-          'overlay-dialog relative flex max-h-[92dvh] w-full flex-col rounded-t-[22px] bg-canvas outline-none sm:max-h-[88dvh] sm:rounded-[22px]',
+          'overlay-dialog relative flex max-h-[92dvh] w-full flex-col rounded-t-[20px] bg-canvas shadow-overlay outline-none sm:max-h-[88dvh] sm:rounded-[20px]',
           dialogWidths[size],
           className,
         )}
@@ -114,7 +114,7 @@ export const Sheet: React.FC<OverlayProps & { size?: keyof typeof sheetWidths }>
         aria-labelledby={id}
         tabIndex={-1}
         className={cn(
-          'overlay-sheet relative flex h-dvh w-full flex-col bg-canvas outline-none sm:rounded-s-[22px]',
+          'overlay-sheet relative flex h-dvh w-full flex-col bg-canvas outline-none shadow-overlay sm:rounded-s-[20px]',
           sheetWidths[size],
           className,
         )}

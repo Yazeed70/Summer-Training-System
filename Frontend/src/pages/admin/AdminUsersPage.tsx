@@ -8,7 +8,7 @@ import { useAuthStore } from '../../store/useAuthStore';
 import { useDetails } from '../../hooks/useDetails';
 import { useLinkParam } from '../../hooks/useLinkParam';
 import { useLoad } from '../../hooks/useLoad';
-import { partyOf, roleKey, type RoleKey } from '../../lib/status';
+import { roleKey, type RoleKey } from '../../lib/status';
 import { formatDate, isolate, matches } from '../../lib/format';
 import {
   Avatar,
@@ -105,7 +105,7 @@ export const AdminUsersPage: React.FC = () => {
       role: 'lead',
       cell: (a) => (
         <RowTitle
-          mark={<Avatar name={a.name} line={partyOf(a.role)} />}
+          mark={<Avatar name={a.name} />}
           title={a.name}
           sub={<bdi>@{a.username}</bdi>}
           onOpen={() => open(a)}
@@ -210,7 +210,7 @@ export const AdminUsersPage: React.FC = () => {
       <Sheet
         isOpen={opened !== null}
         onClose={close}
-        mark={<Avatar size="lg" name={opened?.name} line={partyOf(opened?.role)} />}
+        mark={<Avatar size="lg" name={opened?.name} />}
         title={<bdi>{opened?.name}</bdi>}
         subtitle={opened && <AccountStatus active={opened.isActive} />}
         footer={

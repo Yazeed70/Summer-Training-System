@@ -194,7 +194,7 @@ export const TemplatesWorkspace: React.FC<TemplatesWorkspaceProps> = ({ owner, l
     },
     {
       header: t('templates.received'),
-      cell: (x) => <span className="relative top-px font-display text-base font-medium">{x.submissionsCount || 0}</span>,
+      cell: (x) => <span className="text-base font-medium">{x.submissionsCount || 0}</span>,
     },
     {
       header: t('common.actions'),

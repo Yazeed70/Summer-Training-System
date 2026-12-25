@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FileText } from 'lucide-react';
 import { UpgradeRequestDetailsDto } from '../../types/dashboard';
-import { partyOf, requestState, roleKey } from '../../lib/status';
+import { requestState, roleKey } from '../../lib/status';
 import { formatDate } from '../../lib/format';
 import { Avatar, Button, DetailList, FileViewerModal, MarkLine, Notice, RequestStatus, Sheet, Skeleton } from '../ui';
 import { Role } from '../people/Role';
@@ -39,7 +39,7 @@ export const RoleRequestSheet: React.FC<RoleRequestSheetProps> = ({ isOpen, onCl
       <Sheet
         isOpen={isOpen}
         onClose={onClose}
-        mark={request?.userName && <Avatar size="lg" name={request.userName} line={partyOf(request.requestedRole)} />}
+        mark={request?.userName && <Avatar size="lg" name={request.userName} />}
         title={request ? <bdi>{request.userName || t('roleRequest.one')}</bdi> : t('roleRequest.one')}
         subtitle={request && <RequestStatus status={request.status} by={by ?? reviewerLine(request.requestedRole)} />}
         footer={

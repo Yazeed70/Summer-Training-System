@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { UpgradeRequestDetailsDto } from '../../types/dashboard';
 import { enRoles } from '../../types/enums';
 import { useAuthStore } from '../../store/useAuthStore';
-import { partyOf, requestState, roleKey } from '../../lib/status';
+import { requestState, roleKey } from '../../lib/status';
 import { formatDate } from '../../lib/format';
 import { Avatar, Button, RequestStatus } from '../ui';
 import { organisationOf, reviewerLine } from './RoleRequest';
@@ -28,9 +28,9 @@ export const LatestRoleRequest: React.FC<LatestRoleRequestProps> = ({ request, o
   return (
     <section className="panel flex flex-col gap-x-10 gap-y-5 p-(--pad) md:flex-row md:items-start md:justify-between">
       <div className="flex min-w-0 gap-4">
-        <Avatar place size="lg" name={organisationOf(request)} line={partyOf(request.requestedRole)} className="max-sm:hidden" />
+        <Avatar place size="lg" name={organisationOf(request)} className="max-sm:hidden" />
         <div className="min-w-0">
-          <h2 className="font-display text-lg font-semibold">{t('roleRequest.latest', { role: t(`roles.${roleKey(request.requestedRole)}`) })}</h2>
+          <h2 className="text-lg font-bold">{t('roleRequest.latest', { role: t(`roles.${roleKey(request.requestedRole)}`) })}</h2>
           <p className="mt-0.5">
             <bdi>{organisationOf(request)}</bdi>
           </p>

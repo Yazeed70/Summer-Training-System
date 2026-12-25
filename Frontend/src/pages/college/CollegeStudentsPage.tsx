@@ -152,7 +152,7 @@ export const CollegeStudentsPage: React.FC = () => {
     {
       header: t('college.students.student'),
       role: 'lead',
-      cell: (s) => <RowTitle mark={<Avatar name={s.studentName} line="student" />} title={s.studentName} onOpen={() => openProfile(s)} />,
+      cell: (s) => <RowTitle mark={<Avatar name={s.studentName} />} title={s.studentName} onOpen={() => openProfile(s)} />,
     },
     {
       header: t('college.students.company'),
@@ -173,7 +173,7 @@ export const CollegeStudentsPage: React.FC = () => {
     { header: t('college.students.training'), cell: (s) => <TrainingStatus status={s.activeTraining?.trainingStatus} /> },
     {
       header: t('college.students.reports'),
-      cell: (s) => <span className="relative top-px font-display text-base font-medium">{s.completedReports ?? 0}</span>,
+      cell: (s) => <span className="text-base font-medium">{s.completedReports ?? 0}</span>,
     },
     {
       header: t('common.actions'),

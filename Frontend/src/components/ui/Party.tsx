@@ -8,7 +8,7 @@ const colors: Record<PartyLine, string> = {
   student: 'bg-student',
   college: 'bg-college',
   company: 'bg-company',
-  ink: 'bg-ink',
+  ink: 'bg-ink-soft',
   none: 'bg-field',
 };
 

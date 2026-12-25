@@ -174,7 +174,7 @@ export const OrganisationsAdmin: React.FC<OrganisationsAdminProps> = ({ kind, ti
       role: 'lead',
       cell: (o) => (
         <RowTitle
-          mark={<Avatar place name={o.name} line={kind} />}
+          mark={<Avatar place name={o.name} />}
           title={o.name}
           sub={<bdi>{o.address || t('admin.organisations.noAddress')}</bdi>}
         />
@@ -182,7 +182,7 @@ export const OrganisationsAdmin: React.FC<OrganisationsAdminProps> = ({ kind, ti
     },
     {
       header: t(`directory.${isCompany ? 'companies' : 'colleges'}.people`),
-      cell: (o) => <span className="relative top-px font-display text-base font-medium">{o.totalStudents ?? 0}</span>,
+      cell: (o) => <span className="text-base font-medium">{o.totalStudents ?? 0}</span>,
     },
     ...(isCompany
       ? [

@@ -93,7 +93,6 @@ export const StudentCollegePage: React.FC = () => {
 
           <Section title={t('student.college.howTitle')}>
             <Steps
-              line="student"
               items={(['letter', 'approval', 'reports', 'help'] as const).map((step) => ({
                 title: t(`student.college.how.${step}.title`),
                 body: t(`student.college.how.${step}.body`),
@@ -112,7 +111,7 @@ export const StudentCollegePage: React.FC = () => {
               {advisors.map((advisor, index) => (
                 <li key={advisor.email || index}>
                   <div className="flex items-center gap-3">
-                    <Avatar name={advisor.name} line="college" />
+                    <Avatar name={advisor.name} />
                     <div className="min-w-0">
                       <p className="font-medium">
                         <bdi>{advisor.name}</bdi>

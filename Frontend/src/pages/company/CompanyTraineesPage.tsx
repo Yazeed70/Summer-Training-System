@@ -77,7 +77,7 @@ export const CompanyTraineesPage: React.FC = () => {
     {
       header: t('company.trainees.trainee'),
       role: 'lead',
-      cell: (s) => <RowTitle mark={<Avatar name={s.studentName} line="student" />} title={s.studentName} onOpen={() => openProfile(s)} />,
+      cell: (s) => <RowTitle mark={<Avatar name={s.studentName} />} title={s.studentName} onOpen={() => openProfile(s)} />,
     },
     { header: t('company.trainees.college'), cell: (s) => <bdi>{s.collegeName || t('common.notGiven')}</bdi> },
     { header: t('company.trainees.major'), cell: (s) => <bdi>{s.major || t('common.notGiven')}</bdi> },

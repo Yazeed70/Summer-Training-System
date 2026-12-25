@@ -64,7 +64,7 @@ const LockedQuestions: React.FC<{ questions: QuestionDraft[] }> = ({ questions }
     <ol className="divide-y divide-rule border-y border-rule">
       {questions.map((q, index) => (
         <li key={q.key} className="flex gap-3 py-4">
-          <span className="relative top-px font-display font-semibold text-ink-soft">{index + 1}</span>
+          <span className="font-semibold text-ink-soft">{index + 1}</span>
           <div className="min-w-0">
             <p className="font-medium">
               <bdi>{q.text}</bdi>
@@ -158,12 +158,12 @@ export const ReportTemplateBuilder: React.FC<ReportTemplateBuilderProps> = ({ id
     >
       <TemplateAboutFields form={form} />
 
-      <div className="rounded-[18px] bg-haze p-5 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+      <div className="rounded-2xl bg-haze p-5 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <TemplateRuleFields form={form} />
       </div>
 
       <section>
-        <h3 className="mb-4 font-display text-lg font-semibold">
+        <h3 className="mb-4 text-lg font-bold">
           {t('templates.form.questions')} <span className="ms-1 text-ink-soft">{questions.length}</span>
         </h3>
 

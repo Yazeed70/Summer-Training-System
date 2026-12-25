@@ -1,13 +1,13 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Plus } from 'lucide-react';
+import { Briefcase, Building2, GraduationCap, Landmark, Plus } from 'lucide-react';
 import { adminService } from '../../api/adminService';
 import { AdminDashboardStatsDto, PendingCompanyRequestDto, UpgradeRequestsListDto } from '../../types/dashboard';
 import { useLoad } from '../../hooks/useLoad';
 import { requestState, roleKey } from '../../lib/status';
 import { isolate } from '../../lib/format';
-import { buttonClass, Figures, LoadFailed, PageHeader, Queue, Sign } from '../../components/ui';
+import { Board, buttonClass, LoadFailed, PageHeader, Queue } from '../../components/ui';
 import { organisationOf } from '../../components/requests/RoleRequest';
 
 const COMPANIES = '/admin/companies';
@@ -47,43 +47,39 @@ export const AdminDashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <Sign>
-        <PageHeader
-          title={t('nav.overview')}
-          lead={loading ? undefined : t('college.waiting', { count: waiting })}
-          onRefresh={reload}
-          actions={
-            <>
-              <Link to="/admin/colleges?new=1" className={buttonClass('outline')}>
-                <Plus className="size-[1.125em]" aria-hidden />
-                {t('admin.college.add')}
-              </Link>
-              <Link to={`${COMPANIES}?new=1`} className={buttonClass('outline')}>
-                <Plus className="size-[1.125em]" aria-hidden />
-                {t('admin.company.add')}
-              </Link>
-              <Link to="/admin/users" className={buttonClass()}>
-                {t('admin.home.manageUsers')}
-              </Link>
-            </>
-          }
-        />
-        <Figures
-          board
-          loading={loading}
-          items={[
-            { label: t('nav.students'), value: stats?.totalStudents ?? 0, to: '/admin/users?role=student' },
-            { label: t('nav.colleges'), value: stats?.totalColleges ?? 0, to: '/admin/colleges' },
-            { label: t('nav.companies'), value: stats?.totalCompanies ?? 0, to: COMPANIES },
-            { label: t('admin.home.training'), value: stats?.activeTrainings ?? 0, to: '/admin/users?role=student' },
-          ]}
-        />
-      </Sign>
+      <PageHeader
+        title={t('nav.overview')}
+        lead={loading ? undefined : t('college.waiting', { count: waiting })}
+        onRefresh={reload}
+        actions={
+          <>
+            <Link to="/admin/colleges?new=1" className={buttonClass('outline')}>
+              <Plus className="size-[1.125em]" aria-hidden />
+              {t('admin.college.add')}
+            </Link>
+            <Link to={`${COMPANIES}?new=1`} className={buttonClass('outline')}>
+              <Plus className="size-[1.125em]" aria-hidden />
+              {t('admin.company.add')}
+            </Link>
+            <Link to="/admin/users" className={buttonClass()}>
+              {t('admin.home.manageUsers')}
+            </Link>
+          </>
+        }
+      />
+      <Board
+        loading={loading}
+        items={[
+          { label: t('nav.students'), value: stats?.totalStudents ?? 0, to: '/admin/users?role=student', icon: <GraduationCap />, tone: 'student' },
+          { label: t('nav.colleges'), value: stats?.totalColleges ?? 0, to: '/admin/colleges', icon: <Landmark />, tone: 'college' },
+          { label: t('nav.companies'), value: stats?.totalCompanies ?? 0, to: COMPANIES, icon: <Building2 />, tone: 'company' },
+          { label: t('admin.home.training'), value: stats?.activeTrainings ?? 0, to: '/admin/users?role=student', icon: <Briefcase /> },
+        ]}
+      />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Queue
           title={t('admin.home.companies')}
-          line="ink"
           loading={loading}
           action={t('college.home.review')}
           to={COMPANIES}
@@ -97,7 +93,6 @@ export const AdminDashboardPage: React.FC = () => {
         />
         <Queue
           title={t('nav.roleRequests')}
-          line="ink"
           loading={loading}
           action={t('college.home.review')}
           to={REQUESTS}

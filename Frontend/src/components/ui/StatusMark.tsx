@@ -17,7 +17,7 @@ const lineColor: Record<MarkLine, string> = {
   student: 'text-student',
   college: 'text-college',
   company: 'text-company',
-  ink: 'text-ink',
+  ink: 'text-ink-soft',
 };
 
 const lineTint: Record<MarkLine, string> = {

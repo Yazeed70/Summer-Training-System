@@ -58,7 +58,7 @@ export const EvaluationsWorkspace: React.FC<EvaluationsWorkspaceProps> = ({ eval
       role: 'lead',
       cell: (r) => (
         <RowTitle
-          mark={<Avatar name={r.student} line="student" />}
+          mark={<Avatar name={r.student} />}
           title={r.student}
           sub={r.organisation && <bdi>{r.organisation}</bdi>}
           onOpen={() => setOpened(r)}

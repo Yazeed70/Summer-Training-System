@@ -1,23 +1,16 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link, Outlet, ScrollRestoration, useLocation, useNavigate } from 'react-router-dom';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown, LogOut, UserRound } from 'lucide-react';
 import { useAuthStore } from '../store/useAuthStore';
 import { enRoles } from '../types/enums';
-import { partyOf, roleKey } from '../lib/status';
+import { roleKey } from '../lib/status';
 import { cn } from '../lib/cn';
 import { Logo } from '../components/brand/Logo';
-import { LineNav, type NavLine, type NavStop } from '../components/brand/LineNav';
+import { LineNav, type NavStop } from '../components/brand/LineNav';
 import { Preferences } from '../components/brand/Preferences';
+import { SkipLink } from '../components/brand/SkipLink';
 import { Avatar } from '../components/ui';
-
-const lines: Record<enRoles, NavLine> = {
-  [enRoles.SuperAdmin]: 'admin',
-  [enRoles.CollegeRep]: 'college',
-  [enRoles.CompanyRep]: 'company',
-  [enRoles.Student]: 'student',
-  [enRoles.BasicUser]: 'unassigned',
-};
 
 const useStops = (role?: enRoles): NavStop[] => {
   const { t } = useTranslation();
@@ -108,9 +101,9 @@ const AccountMenu: React.FC = () => {
         aria-controls="account-menu"
         aria-label={t('nav.accountMenu', { name })}
         onClick={() => setOpen((v) => !v)}
-        className="flex h-12 items-center gap-2.5 rounded-full ps-1.5 pe-2.5 transition-colors hover:bg-haze-deep aria-expanded:bg-haze-deep"
+        className="flex h-12 items-center gap-2.5 rounded-xl ps-1.5 pe-2.5 transition-colors hover:bg-haze-deep aria-expanded:bg-haze-deep"
       >
-        <Avatar name={name} line={partyOf(user?.role)} className="size-9" />
+        <Avatar name={name} className="size-9" />
         <span className="hidden max-w-44 text-start leading-tight sm:block">
           <span className="block truncate text-sm font-medium">{name}</span>
           <span className="block truncate text-xs text-ink-soft">{role}</span>
@@ -121,7 +114,7 @@ const AccountMenu: React.FC = () => {
       {open && (
         <div
           id="account-menu"
-          className="absolute end-0 z-40 mt-2 w-64 rounded-2xl bg-canvas p-2 text-ink shadow-[0_12px_40px_rgb(13_20_31/0.24)] ring-1 ring-rule"
+          className="absolute end-0 z-40 mt-2 w-64 rounded-2xl bg-canvas p-2 text-ink shadow-overlay ring-1 ring-rule"
         >
           <div className="px-3 pt-2 pb-3">
             <p className="truncate font-medium">{name}</p>
@@ -153,30 +146,15 @@ export const DashboardLayout: React.FC = () => {
   const { t } = useTranslation();
   const { user } = useAuthStore();
   const stops = useStops(user?.role);
-  const line = user?.role ? lines[user.role] : 'unassigned';
-
-  // On the root, so that dialogs and side panels wear the colours of the role too.
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    root.dataset.role = line;
-    return () => {
-      delete root.dataset.role;
-    };
-  }, [line]);
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <a
-        href="#main"
-        className="fixed start-4 top-3 z-50 -translate-y-24 rounded-full bg-ink px-5 py-2.5 font-medium text-canvas focus:translate-y-0"
-      >
-        {t('nav.skip')}
-      </a>
+      <SkipLink />
 
       {/* The top row scrolls away and the line stays. */}
       <header className="sticky top-[calc(var(--bar-height)*-1)] z-30">
-        <div className="relative z-10 flex h-(--bar-height) items-center justify-between gap-4 bg-canvas px-(--gutter) pt-1">
-          <Link to="/" className="rounded-xl" aria-label={t('nav.home')}>
+        <div className="relative z-10 flex h-(--bar-height) items-center justify-between gap-4 bg-page px-(--gutter) pt-1">
+          <Link to="/" className="flex rounded-xl" aria-label={t('nav.home')}>
             <Logo className="max-[26rem]:[&>span:last-child]:sr-only" />
           </Link>
           <div className="-me-2.5 flex items-center gap-1">
@@ -184,13 +162,12 @@ export const DashboardLayout: React.FC = () => {
             <AccountMenu />
           </div>
         </div>
-        <LineNav stops={stops} line={line} />
+        <LineNav stops={stops} planned={!user?.role || user.role === enRoles.BasicUser} />
       </header>
 
       <main id="main" tabIndex={-1} className="w-full flex-1 px-(--gutter) pt-8 pb-20 outline-none sm:pt-10">
         <Outlet />
       </main>
-      <ScrollRestoration />
     </div>
   );
 };

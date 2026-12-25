@@ -14,21 +14,21 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants: Record<Variant, string> = {
   primary: 'bg-action text-action-ink hover:bg-action-hover',
-  outline: 'bg-canvas text-ink ring-[1.5px] ring-inset ring-field hover:ring-ink hover:bg-haze',
+  outline: 'bg-canvas text-ink ring-1 ring-inset ring-field hover:bg-haze-deep',
   quiet: 'text-ink hover:bg-haze-deep',
   danger: 'bg-stop text-stop-fill-ink hover:brightness-90',
   dangerQuiet: 'text-stop-ink hover:bg-stop-soft',
 };
 
 const sizes: Record<Size, string> = {
-  sm: 'h-9 px-3.5 text-sm gap-1.5',
-  md: 'h-11 px-5 text-sm gap-2',
-  lg: 'h-12 px-6 text-base gap-2',
+  sm: 'h-9 rounded-[10px] px-3.5 text-sm gap-1.5',
+  md: 'h-11 rounded-xl px-5 text-sm gap-2',
+  lg: 'h-12 rounded-xl px-6 text-base gap-2',
 };
 
 export const buttonClass = (variant: Variant = 'primary', size: Size = 'md', className?: string) =>
   cn(
-    'relative inline-flex shrink-0 items-center justify-center whitespace-nowrap rounded-full font-medium transition-colors duration-150',
+    'relative inline-flex shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150',
     'disabled:cursor-not-allowed disabled:opacity-50',
     variants[variant],
     sizes[size],
@@ -71,7 +71,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
       aria-label={label}
       title={label}
       className={cn(
-        'inline-grid size-10 shrink-0 place-items-center rounded-full transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-35 [&_svg]:size-5',
+        'inline-grid size-10 shrink-0 place-items-center rounded-xl transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-35 [&_svg]:size-5',
         tone === 'ink' && 'text-ink-soft hover:bg-haze-deep hover:text-ink',
         tone === 'danger' && 'text-ink-soft hover:bg-stop-soft hover:text-stop-ink',
         className,

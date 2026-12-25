@@ -84,7 +84,7 @@ const Answer: React.FC<{ answer: ReportAnswerDetailDto; onOpenFile: (path: strin
       }
     };
     return (
-      <div className="flex items-center gap-2 rounded-[10px] bg-haze py-1.5 ps-3.5 pe-1.5">
+      <div className="flex items-center gap-2 rounded-xl bg-haze py-1.5 ps-3.5 pe-1.5">
         <Paperclip className="size-5 shrink-0 text-ink-soft" aria-hidden />
         <bdi className="min-w-0 flex-1 truncate font-medium">{name}</bdi>
         <Button variant="quiet" size="sm" onClick={() => onOpenFile(path)}>
@@ -172,8 +172,8 @@ const GradingForm: React.FC<{ id: string; report: StudentReportDetailsDto; by: E
   };
 
   return (
-    <form id={id} onSubmit={submit} noValidate className="rounded-[18px] bg-haze p-5">
-      <h3 id={labelId} className="font-display text-lg font-semibold">
+    <form id={id} onSubmit={submit} noValidate className="rounded-2xl bg-haze p-5">
+      <h3 id={labelId} className="text-lg font-bold">
         {t('reports.grading.title')}
       </h3>
       {gradedAt && <p className="text-sm text-ink-soft">{t('reports.grading.gradedOn', { date: formatDate(gradedAt) })}</p>}
@@ -301,11 +301,11 @@ export const StudentReportAnswersViewer: React.FC<StudentReportAnswersViewerProp
         </div>
       )}
       <section>
-        <h3 className="font-display text-lg font-semibold">{t('reports.answers.title')}</h3>
+        <h3 className="text-lg font-bold">{t('reports.answers.title')}</h3>
         <ol className="mt-1 divide-y divide-rule">
           {(report.answers ?? []).map((answer, index) => (
             <li key={answer.questionId || index} className="flex gap-3 py-5">
-              <span className="relative top-px font-display font-semibold text-ink-soft">{index + 1}</span>
+              <span className="font-semibold text-ink-soft">{index + 1}</span>
               <div className="min-w-0 flex-1 space-y-1.5">
                 <p className="text-sm text-ink-soft">
                   <bdi>{answer.questionText || t('reports.answers.question', { n: index + 1 })}</bdi>

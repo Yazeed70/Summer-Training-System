@@ -8,13 +8,12 @@ export interface NavStop {
   end?: boolean;
 }
 
-export type NavLine = 'student' | 'college' | 'company' | 'admin' | 'unassigned';
-
 /**
  * The main navigation, drawn like the strip map above a train door.
  * The marker shows where you are and travels along the line when you move.
+ * Without a role the line is only planned, and dashed.
  */
-export const LineNav: React.FC<{ stops: NavStop[]; line: NavLine }> = ({ stops, line }) => {
+export const LineNav: React.FC<{ stops: NavStop[]; planned?: boolean }> = ({ stops, planned }) => {
   const { t, i18n } = useTranslation();
   const { pathname } = useLocation();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -60,7 +59,7 @@ export const LineNav: React.FC<{ stops: NavStop[]; line: NavLine }> = ({ stops, 
   }, [pathname, i18n.language, stops.length]);
 
   return (
-    <nav className="line-nav" data-line={line} aria-label={t('nav.main')}>
+    <nav className="line-nav" data-planned={planned || undefined} aria-label={t('nav.main')}>
       <div ref={scrollRef} className="line-nav__scroll">
         <div className="relative w-max">
           <ul ref={listRef} className="line-nav__stops">

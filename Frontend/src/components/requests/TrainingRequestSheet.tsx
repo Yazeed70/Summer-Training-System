@@ -60,7 +60,7 @@ export const TrainingRequestSheet: React.FC<TrainingRequestSheetProps> = ({
       <Sheet
         isOpen={isOpen}
         onClose={onClose}
-        mark={forCollege ? student && <Avatar size="lg" name={student} line="student" /> : company && <Avatar place size="lg" name={company} line="company" />}
+        mark={forCollege ? student && <Avatar size="lg" name={student} /> : company && <Avatar place size="lg" name={company} />}
         title={
           request ? <bdi>{forCollege ? student || t('student.requests.one') : company || t('student.requests.noCompany')}</bdi> : t('student.requests.one')
         }

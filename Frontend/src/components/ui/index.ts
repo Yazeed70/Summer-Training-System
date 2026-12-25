@@ -13,6 +13,7 @@ export * from './Skeleton';
 export * from './StatusMark';
 export * from './Party';
 export * from './Avatar';
+export * from './Tile';
 export * from './Table';
 export * from './Page';
 export * from './FileViewerModal';

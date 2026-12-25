@@ -42,7 +42,7 @@ export const CollegeProfilePage: React.FC = () => {
           ]}
         />
         <div className="mt-7 border-t border-rule pt-6">
-          <h2 className="font-display text-lg font-semibold">{t('organisation.college.latestDocuments')}</h2>
+          <h2 className="text-lg font-bold">{t('organisation.college.latestDocuments')}</h2>
           {documents.length === 0 ? (
             <p className="mt-2 text-sm text-ink-soft">{t('organisation.college.noDocuments')}</p>
           ) : (

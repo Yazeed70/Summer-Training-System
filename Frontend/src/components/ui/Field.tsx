@@ -10,7 +10,7 @@ interface FieldProps {
 }
 
 const control =
-  'block w-full rounded-[10px] bg-canvas text-ink text-base ring-[1.5px] ring-inset ring-field transition-shadow duration-150 ' +
+  'block w-full rounded-xl bg-canvas text-ink text-base ring-1 ring-inset ring-field transition-shadow duration-150 ' +
   'hover:ring-ink focus:outline-none focus-visible:outline-none focus:ring-[3px] focus:ring-focus ' +
   'disabled:cursor-not-allowed disabled:bg-haze disabled:text-ink-soft disabled:ring-rule ' +
   'aria-invalid:ring-stop aria-invalid:focus:ring-stop';
@@ -85,7 +85,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
               onClick={() => setRevealed((v) => !v)}
               aria-label={revealed ? t('form.hidePassword') : t('form.showPassword')}
               aria-pressed={revealed}
-              className="absolute inset-y-0 end-0 grid w-11 place-items-center rounded-[10px] text-ink-soft hover:text-ink"
+              className="absolute inset-y-0 end-0 grid w-11 place-items-center rounded-xl text-ink-soft hover:text-ink"
             >
               {revealed ? <EyeOff className="size-5" aria-hidden /> : <Eye className="size-5" aria-hidden />}
             </button>
@@ -207,7 +207,7 @@ export const Choices: React.FC<ChoicesProps> = ({ label, hint, error, options, v
           <label
             key={option.value}
             className={cn(
-              'flex min-h-11 cursor-pointer items-center gap-3 rounded-[10px] px-3.5 py-2 ring-[1.5px] ring-inset transition-shadow',
+              'flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-3.5 py-2 ring-1 ring-inset transition-shadow',
               inline && 'min-w-28',
               option.value === value ? 'bg-action-soft ring-2 ring-action' : bad ? 'ring-stop' : 'ring-field hover:ring-ink',
               'has-[input:focus-visible]:ring-[3px] has-[input:focus-visible]:ring-focus',
@@ -282,7 +282,7 @@ export const FileInput: React.FC<FileInputProps> = ({
     <Wrap id={inputId} label={label} hint={hint} error={error}>
       <div
         className={cn(
-          'relative flex min-h-14 items-center gap-3 rounded-[10px] border-[1.5px] border-dashed border-field bg-haze px-3.5 py-2',
+          'relative flex min-h-14 items-center gap-3 rounded-xl border border-dashed border-field bg-haze px-3.5 py-2',
           'has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus',
           over && 'border-solid border-ink bg-haze-deep',
           (error || invalid) && 'border-stop',
@@ -295,7 +295,7 @@ export const FileInput: React.FC<FileInputProps> = ({
         <span className="min-w-0 flex-1 truncate text-sm">
           {busy ? t('form.uploading') : name ? <bdi className="font-medium">{name}</bdi> : <span className="text-ink-soft">{t('form.dropFile')}</span>}
         </span>
-        <span className="shrink-0 rounded-full bg-canvas px-3.5 py-1.5 text-sm font-medium ring-[1.5px] ring-inset ring-field" aria-hidden>
+        <span className="shrink-0 rounded-lg bg-canvas px-3.5 py-1.5 text-sm font-semibold ring-1 ring-inset ring-field" aria-hidden>
           {name ? t('form.replaceFile') : t('form.chooseFile')}
         </span>
         <input
@@ -342,7 +342,7 @@ export const SearchField: React.FC<SearchFieldProps> = ({ value, onChange, place
           type="button"
           onClick={() => onChange('')}
           aria-label={t('common.clearSearch')}
-          className="absolute inset-y-0 end-0 grid w-10 place-items-center rounded-[10px] text-ink-soft hover:text-ink"
+          className="absolute inset-y-0 end-0 grid w-10 place-items-center rounded-xl text-ink-soft hover:text-ink"
         >
           <X className="size-4" aria-hidden />
         </button>

@@ -15,7 +15,7 @@ export const CompanyDialog: React.FC<{ company: CompanyInfo | null; onClose: () 
     <Dialog
       isOpen={company !== null}
       onClose={onClose}
-      mark={<Avatar place size="lg" name={company?.name} line="company" />}
+      mark={<Avatar place size="lg" name={company?.name} />}
       title={<bdi>{company?.name}</bdi>}
       subtitle={t('people.companyStudents', { count: company?.students.length ?? 0 })}
     >
@@ -23,7 +23,7 @@ export const CompanyDialog: React.FC<{ company: CompanyInfo | null; onClose: () 
         {company?.students.map(({ key, name, status }) => (
           <li key={key} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3">
             <span className="flex min-w-0 items-center gap-3 font-medium">
-              <Avatar name={name} line="student" />
+              <Avatar name={name} />
               <bdi>{name}</bdi>
             </span>
             {status}

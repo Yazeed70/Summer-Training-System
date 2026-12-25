@@ -5,157 +5,115 @@
 /*
  * The design in one paragraph
  * ---------------------------
- * A training request travels between three parties, so the interface borrows from
- * route maps: each party has a line, and every status is a stop on it. Amber is the
- * student, green is the college, blue is the company, and the administrator sees all
- * three. Whoever signs in travels on their own line, so its colour is their theme: it
- * paints the navigation, the main button and the sign on top of the overview. The rest
- * is ink on white panels over a cool grey, or the same on graphite in the dark theme.
+ * A training request travels between three parties, so the interface borrows from route
+ * maps: every status is a stop on a line. Everything around that is quiet. The page is pale
+ * paper, what you work with lies on white cards, and one deep colour marks what can be
+ * pressed and where you are. Each party has a soft tint of its own (sand for students,
+ * green for colleges, indigo for companies), used no larger than an icon or a label.
+ *
+ * Colours are written as oklch(lightness strength hue). --hue turns the main colour and
+ * everything that leans towards it, and leaves the text just as readable: 215 is petrol,
+ * 169 a deep green, 250 a slate blue.
  */
 :root {
   color-scheme: light;
 
-  /* From the back to the front: the page, the panels on it, tints inside a panel. */
-  --page: #eef1f5;
-  --canvas: #ffffff;
-  --haze: #f3f5f8;
-  --haze-deep: #e3e8ee;
-  --rule: #dce2e9;
-  --field: #7e8c9b;
-  --ink: #131b28;
-  --ink-soft: #536071;
+  --hue: 215;
+  --brand: oklch(0.455 0.074 var(--hue));
 
-  --student: #f2a516;
-  --student-ink: #7a4a00;
-  --student-soft: #fff0cf;
-  --college: #0e9467;
-  --college-ink: #086247;
-  --college-soft: #d8f3e7;
-  --company: #2478d6;
-  --company-ink: #13539b;
-  --company-soft: #dfecfc;
-  --stop: #cf3a2a;
-  --stop-ink: #a92b1d;
-  --stop-soft: #fde6e2;
+  /* From the back to the front: the paper, the cards on it, tints inside a card. */
+  --page: oklch(0.968 0.005 118);
+  --canvas: #ffffff;
+  --haze: oklch(0.973 0.004 118);
+  --haze-deep: oklch(0.943 0.006 128);
+  /* Large areas: the main colour much quieter than in the small tints, and a tray with cards on it. */
+  --wash: oklch(0.938 0.012 calc(var(--hue) - 15));
+  --tray: var(--haze-deep);
+  --rule: oklch(0.908 0.007 136);
+  --field: oklch(0.64 0.013 160);
+  --ink: oklch(0.265 0.016 var(--hue));
+  --ink-soft: oklch(0.47 0.017 var(--hue));
+
+  /* What can be pressed, and the lines and marks that say where you are. */
+  --action: oklch(0.455 0.074 var(--hue));
+  --action-hover: oklch(0.395 0.066 var(--hue));
+  --action-ink: #ffffff;
+  --action-text: oklch(0.42 0.07 var(--hue));
+  --action-soft: oklch(0.94 0.019 var(--hue));
+  --route: oklch(0.56 0.07 var(--hue));
+  --focus: oklch(0.52 0.09 var(--hue));
+
+  /* The three parties, and red for what was turned back. */
+  --student: oklch(0.75 0.088 78);
+  --student-ink: oklch(0.465 0.088 66);
+  --student-soft: oklch(0.944 0.034 82);
+  --college: oklch(0.61 0.077 165);
+  --college-ink: oklch(0.44 0.078 167);
+  --college-soft: oklch(0.941 0.02 165);
+  --company: oklch(0.6 0.08 274);
+  --company-ink: oklch(0.44 0.1 274);
+  --company-soft: oklch(0.936 0.017 277);
+  --stop: oklch(0.54 0.135 28);
+  --stop-ink: oklch(0.475 0.13 28);
+  --stop-soft: oklch(0.954 0.017 25);
   --stop-fill-ink: #ffffff;
 
-  --focus: #13539b;
-  --scrim: rgb(13 20 31 / 0.5);
+  --scrim: oklch(0.27 0.02 var(--hue) / 0.4);
 
-  /* Without a role yet, and for the administrator: ink. */
-  --action: #131b28;
-  --action-hover: #2c3849;
-  --action-ink: #ffffff;
-  --action-text: #131b28;
-  --action-soft: #e3e8ee;
-  --sign: #17202e;
-  --sign-ink: #ffffff;
+  --shade: oklch(0.27 0.035 var(--hue) / 0.06);
+  --shade-deep: oklch(0.27 0.035 var(--hue) / 0.13);
 
-  --map: #e4e9ef;
-
-  /* The training track is amber on a panel. On the sign it takes the ink of the sign. */
-  --track: var(--student);
-  --track-ink: #1f1603;
+  /* The training track. The stops behind you are filled, so their ticks take the ground. */
+  --track: var(--route);
+  --track-ink: var(--canvas);
   --track-ahead: var(--haze-deep);
 
-  --gutter: max(1.25rem, calc((100vw - 77rem) / 2));
+  --gutter: max(1.25rem, calc((100vw - 72rem) / 2));
   --bar-height: 4rem;
-  --auth-gutter: clamp(1.25rem, 5vw, 4.5rem);
+  --auth-card: 28rem;
 }
 
-:root[data-role="student"] {
-  --action: #f9b32b;
-  --action-hover: #eca212;
-  --action-ink: #1f1603;
-  --action-text: #7a4a00;
-  --action-soft: #fff0cf;
-  --sign: #fbb934;
-  --sign-ink: #1f1603;
-}
-:root[data-role="college"] {
-  --action: #0b7a56;
-  --action-hover: #086247;
-  --action-ink: #ffffff;
-  --action-text: #086247;
-  --action-soft: #d8f3e7;
-  --sign: #0b7a56;
-  --sign-ink: #ffffff;
-}
-:root[data-role="company"] {
-  --action: #1a62bd;
-  --action-hover: #13539b;
-  --action-ink: #ffffff;
-  --action-text: #13539b;
-  --action-soft: #dfecfc;
-  --sign: #1a62bd;
-  --sign-ink: #ffffff;
-}
-
+/* Not black: a dark grey that leans towards the main colour, and letters that do not glare. */
 .dark {
   color-scheme: dark;
 
-  --page: #0f1319;
-  --canvas: #181e27;
-  --haze: #202833;
-  --haze-deep: #2b3542;
-  --rule: #2c3643;
-  --field: #708092;
-  --ink: #f1f4f8;
-  --ink-soft: #a7b4c3;
+  --page: oklch(0.272 0.014 var(--hue));
+  --canvas: oklch(0.308 0.015 var(--hue));
+  --haze: oklch(0.328 0.016 var(--hue));
+  --haze-deep: oklch(0.366 0.018 var(--hue));
+  --wash: oklch(0.335 0.022 var(--hue));
+  --tray: oklch(0.242 0.014 var(--hue));
+  --rule: oklch(0.386 0.018 var(--hue));
+  --field: oklch(0.63 0.019 var(--hue));
+  --ink: oklch(0.915 0.008 var(--hue));
+  --ink-soft: oklch(0.765 0.015 var(--hue));
 
-  --student: #ffbd43;
-  --student-ink: #ffd183;
-  --student-soft: #40310f;
-  --college: #35c896;
-  --college-ink: #84e4c1;
-  --college-soft: #0f3f30;
-  --company: #6bb0f5;
-  --company-ink: #a9d1fb;
-  --company-soft: #17395f;
-  --stop: #f47c68;
-  --stop-ink: #ffab9c;
-  --stop-soft: #4c211b;
-  --stop-fill-ink: #2b0d08;
+  --action: oklch(0.76 0.058 var(--hue));
+  --action-hover: oklch(0.81 0.052 var(--hue));
+  --action-ink: oklch(0.235 0.026 var(--hue));
+  --action-text: oklch(0.84 0.05 var(--hue));
+  --action-soft: oklch(0.382 0.032 var(--hue));
+  --route: oklch(0.69 0.054 var(--hue));
+  --focus: oklch(0.8 0.066 var(--hue));
 
-  --focus: var(--student);
-  --scrim: rgb(4 7 11 / 0.68);
+  --student: oklch(0.8 0.08 77);
+  --student-ink: oklch(0.86 0.068 80);
+  --student-soft: oklch(0.375 0.034 78);
+  --college: oklch(0.74 0.07 166);
+  --college-ink: oklch(0.845 0.058 167);
+  --college-soft: oklch(0.38 0.034 168);
+  --company: oklch(0.755 0.066 275);
+  --company-ink: oklch(0.85 0.045 276);
+  --company-soft: oklch(0.376 0.034 275);
+  --stop: oklch(0.755 0.095 28);
+  --stop-ink: oklch(0.83 0.068 28);
+  --stop-soft: oklch(0.36 0.034 26);
+  --stop-fill-ink: oklch(0.22 0.04 28);
 
-  --action: #f1f4f8;
-  --action-hover: #ffffff;
-  --action-ink: #131b28;
-  --action-text: #f1f4f8;
-  --action-soft: #2b3542;
-  --sign: #263140;
-  --sign-ink: #ffffff;
+  --scrim: oklch(0.15 0.012 var(--hue) / 0.62);
 
-  --map: #0b0f14;
-}
-.dark[data-role="student"] {
-  --action: var(--student);
-  --action-hover: #ffcd70;
-  --action-ink: #1f1603;
-  --action-text: #ffd183;
-  --action-soft: #40310f;
-  --sign: #f3ad2f;
-  --sign-ink: #1f1603;
-}
-.dark[data-role="college"] {
-  --action: #35c896;
-  --action-hover: #5fd9b0;
-  --action-ink: #04231a;
-  --action-text: #84e4c1;
-  --action-soft: #0f3f30;
-  --sign: #0b6b4c;
-  --sign-ink: #ffffff;
-}
-.dark[data-role="company"] {
-  --action: #6bb0f5;
-  --action-hover: #92c6f9;
-  --action-ink: #06203c;
-  --action-text: #a9d1fb;
-  --action-soft: #17395f;
-  --sign: #1b58a6;
-  --sign-ink: #ffffff;
+  --shade: oklch(0.14 0.012 var(--hue) / 0.28);
+  --shade-deep: oklch(0.14 0.012 var(--hue) / 0.4);
 }
 
 /* Where the record tables stack, and most two-column layouts with them. */
@@ -182,6 +140,8 @@
   --color-action-ink: var(--action-ink);
   --color-action-text: var(--action-text);
   --color-action-soft: var(--action-soft);
+  --color-route: var(--route);
+  --color-brand: var(--brand);
   --color-student: var(--student);
   --color-student-ink: var(--student-ink);
   --color-student-soft: var(--student-soft);
@@ -196,11 +156,13 @@
   --color-stop-soft: var(--stop-soft);
   --color-stop-fill-ink: var(--stop-fill-ink);
   --color-scrim: var(--scrim);
-  --color-map: var(--map);
 
-  /* Kufam was drawn as a bilingual face for street signs. Plex carries the reading. */
-  --font-display: "Kufam Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  /* One family for both scripts, bold for titles. */
   --font-sans: "IBM Plex Sans Arabic", system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px var(--shade), 0 4px 10px -4px var(--shade-deep);
+  --shadow-raised: 0 2px 4px var(--shade), 0 14px 30px -14px var(--shade-deep), 0 6px 14px -8px var(--shade-deep);
+  --shadow-overlay: 0 4px 10px var(--shade), 0 28px 56px -20px var(--shade-deep), 0 12px 24px -12px var(--shade-deep);
 
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.5;
@@ -208,14 +170,14 @@
   --text-sm--line-height: 1.55;
   --text-base: 1rem;
   --text-base--line-height: 1.6;
-  --text-lg: 1.1875rem;
+  --text-lg: 1.125rem;
   --text-lg--line-height: 1.45;
-  --text-xl: 1.4375rem;
-  --text-xl--line-height: 1.3;
-  --text-2xl: 1.875rem;
-  --text-2xl--line-height: 1.2;
-  --text-3xl: 2.375rem;
-  --text-3xl--line-height: 1.15;
+  --text-xl: 1.3125rem;
+  --text-xl--line-height: 1.35;
+  --text-2xl: 1.6875rem;
+  --text-2xl--line-height: 1.25;
+  --text-3xl: 2.0625rem;
+  --text-3xl--line-height: 1.2;
 }
 
 @layer base {
@@ -261,8 +223,8 @@
   }
 
   ::selection {
-    background: var(--student);
-    color: #131b28;
+    background: var(--action-soft);
+    color: var(--ink);
   }
 
   ::placeholder {
@@ -271,8 +233,7 @@
   }
 
   /* Dates, phone numbers and ids keep their own direction inside Arabic text. */
-  bdi,
-  .ltr-run {
+  bdi {
     unicode-bidi: isolate;
   }
 }
@@ -283,8 +244,7 @@
 
 @layer components {
   [data-line] {
-    --line: var(--ink-soft);
-    --line-paint: var(--line);
+    --line: var(--route);
   }
   [data-line="student"] {
     --line: var(--student);
@@ -294,9 +254,6 @@
   }
   [data-line="company"] {
     --line: var(--company);
-  }
-  [data-line="ink"] {
-    --line: var(--ink);
   }
   [data-line="stop"] {
     --line: var(--stop);
@@ -308,24 +265,9 @@
 
   .line-nav {
     --drop: 1.125rem;
-    --rail: 7px;
+    --rail: 4px;
+    --line: var(--route);
     position: relative;
-  }
-  /* The administrator looks after all three lines. */
-  .line-nav[data-line="admin"] {
-    --rail: 9px;
-    --line: var(--ink);
-    --line-paint: linear-gradient(
-      to bottom,
-      var(--student) 0 3px,
-      var(--college) 3px 6px,
-      var(--company) 6px 9px
-    );
-  }
-  /* No role yet: the line is planned but not built. */
-  .line-nav[data-line="unassigned"] {
-    --line: var(--field);
-    --line-paint: repeating-linear-gradient(to right, var(--field) 0 10px, transparent 10px 17px);
   }
 
   .line-nav__scroll {
@@ -336,7 +278,7 @@
     padding-bottom: var(--drop);
     background:
       linear-gradient(var(--rule), var(--rule)) left calc(100% - var(--drop)) / 100% 1px no-repeat,
-      linear-gradient(var(--canvas), var(--canvas)) top / 100% calc(100% - var(--drop)) no-repeat;
+      linear-gradient(var(--page), var(--page)) top / 100% calc(100% - var(--drop)) no-repeat;
   }
   .line-nav__scroll::-webkit-scrollbar {
     display: none;
@@ -355,16 +297,22 @@
     inset-inline-start: -100vw;
     bottom: calc(var(--rail) / -2);
     height: var(--rail);
-    background: var(--line-paint);
+    background: var(--line);
     border-start-end-radius: 99px;
     border-end-end-radius: 99px;
+  }
+  /* No role yet: the line is planned but not built. */
+  .line-nav[data-planned] {
+    --line: var(--field);
+  }
+  .line-nav[data-planned] .line-nav__rail {
+    background: repeating-linear-gradient(to right, var(--field) 0 10px, transparent 10px 17px);
   }
 
   .line-nav__stop {
     position: relative;
     display: block;
     padding: 0.5rem 0 1.5rem;
-    font-family: var(--font-display);
     font-weight: 500;
     font-size: 1rem;
     line-height: 1.4;
@@ -387,11 +335,11 @@
     position: absolute;
     inset-inline-start: 0;
     bottom: 0;
-    width: 17px;
-    height: 17px;
+    width: 13px;
+    height: 13px;
     border-radius: 99px;
-    border: 4px solid var(--line);
-    background: var(--canvas);
+    border: 3px solid var(--line);
+    background: var(--page);
     transform: translateY(50%);
   }
 
@@ -401,13 +349,13 @@
     z-index: 2;
     left: 0;
     bottom: 0;
-    width: 29px;
-    height: 29px;
-    margin-left: -6px;
+    width: 23px;
+    height: 23px;
+    margin-left: -5px;
     border-radius: 99px;
-    border: 7px solid var(--line);
-    background: var(--canvas);
-    box-shadow: 0 0 0 3px var(--canvas);
+    border: 6px solid var(--action);
+    background: var(--page);
+    box-shadow: 0 0 0 3px var(--page);
     transform: translate(var(--at, 0px), 50%);
     transition:
       transform 420ms cubic-bezier(0.6, 0, 0.2, 1),
@@ -423,8 +371,9 @@
     /* Titles, filters, rows and forms all start at this distance from the edge. */
     --pad: 1.125rem;
     border: 1px solid var(--rule);
-    border-radius: 18px;
+    border-radius: 16px;
     background: var(--canvas);
+    box-shadow: var(--shadow-card);
   }
   @media (min-width: 40rem) {
     .panel {
@@ -441,45 +390,70 @@
     padding: 1.125rem var(--pad);
   }
 
-  /* ---------------------------------------------------------------- */
-  /* Sign: the top of an overview, in the colour of your line           */
-  /* ---------------------------------------------------------------- */
-
-  .sign {
-    position: relative;
+  /* The counts of an overview. The gaps between the cells are the lines between them. */
+  .board {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1px;
     overflow: hidden;
-    border-radius: 24px;
-    padding: clamp(1.125rem, 3vw, 2.25rem);
-    background: var(--sign);
-    color: var(--sign-ink);
-
-    /* Everything on the sign is drawn in one ink. */
-    --canvas: var(--sign);
-    --ink: var(--sign-ink);
-    --ink-soft: color-mix(in oklab, var(--sign-ink) 90%, var(--sign));
-    --haze: color-mix(in oklab, var(--sign-ink) 8%, var(--sign));
-    --haze-deep: color-mix(in oklab, var(--sign-ink) 18%, var(--sign));
-    --rule: color-mix(in oklab, var(--sign-ink) 24%, var(--sign));
-    --field: color-mix(in oklab, var(--sign-ink) 55%, var(--sign));
-    --focus: var(--sign-ink);
-    --action: var(--sign-ink);
-    --action-hover: color-mix(in oklab, var(--sign-ink) 90%, var(--sign));
-    --action-ink: var(--sign);
-    --track: var(--sign-ink);
-    --track-ink: var(--sign);
-    --track-ahead: color-mix(in oklab, var(--sign-ink) 24%, var(--sign));
+    background: var(--rule);
   }
-
-  /* The counts stand under a line. The administrator, who looks after all three, gets all three. */
-  .sign__board {
-    margin-top: 2rem;
-    padding-top: 1.625rem;
-    background: linear-gradient(var(--rule), var(--rule)) top / 100% 2px no-repeat;
+  .board__cell {
+    position: relative;
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    padding: 1.125rem var(--pad);
+    background: var(--canvas);
+    transition: background-color 150ms;
   }
-  :root[data-role="admin"] .sign__board {
-    padding-top: 2rem;
-    background-image: linear-gradient(to bottom, #ffbd43 0 3px, #35c896 3px 6px, #6bb0f5 6px 9px);
-    background-size: 100% 9px;
+  .board__cell:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .board__cell:has(a):hover {
+    background: var(--haze);
+  }
+  .board__icon {
+    margin-bottom: 0.625rem;
+  }
+  .board__label {
+    order: 2;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--ink-soft);
+  }
+  .board__count {
+    order: 1;
+    font-size: 1.75rem;
+    line-height: 1.25;
+    font-weight: 700;
+  }
+  @media (min-width: 40rem) {
+    .board {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+    }
+    .board__cell {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-content: center;
+      align-items: center;
+      column-gap: 1rem;
+      padding-block: 1.375rem;
+    }
+    .board__cell:last-child:nth-child(odd) {
+      grid-column: auto;
+    }
+    .board__icon {
+      grid-row: 1 / 3;
+      margin: 0;
+    }
+    .board__label {
+      grid-area: 2 / 2;
+    }
+    .board__count {
+      grid-area: 1 / 2;
+    }
   }
 
   /* ---------------------------------------------------------------- */
@@ -488,7 +462,7 @@
 
   .track {
     --size: 1.625rem;
-    --rail: 8px;
+    --rail: 6px;
     display: flex;
     flex-direction: column;
   }
@@ -527,7 +501,7 @@
     width: 1.625rem;
     height: 1.625rem;
     transform: translate(-50%, -50%);
-    border: 6px solid var(--track);
+    border: 5px solid var(--track);
     border-radius: 99px;
     background: var(--canvas);
     box-shadow: 0 0 0 3px var(--canvas);
@@ -542,7 +516,7 @@
     display: grid;
     place-items: center;
     border-radius: 99px;
-    border: 5px solid var(--track-ahead);
+    border: 4px solid var(--track-ahead);
     background: var(--canvas);
     color: var(--canvas);
   }
@@ -572,9 +546,7 @@
     place-items: center;
     min-width: 1.875rem;
     height: 1.875rem;
-    padding-top: 0.1875rem; /* Kufam numerals sit high */
     border-radius: 99px;
-    font-family: var(--font-display);
     font-size: 0.875rem;
     line-height: 1;
     font-weight: 600;
@@ -669,10 +641,6 @@
   /* Steps: what happens, in order                                     */
   /* ---------------------------------------------------------------- */
 
-  .steps[data-line="representative"] {
-    --line: var(--ink);
-    --line-paint: linear-gradient(to right, var(--college) 50%, var(--company) 50%);
-  }
   .steps > li {
     position: relative;
     padding-inline-start: 2.25rem;
@@ -684,11 +652,11 @@
   .steps > li:not(:last-child)::before {
     content: "";
     position: absolute;
-    inset-inline-start: 6px;
+    inset-inline-start: 7px;
     top: 0.8rem;
     bottom: -0.8rem;
-    width: 6px;
-    background: var(--line-paint);
+    width: 4px;
+    background: var(--route);
   }
   .steps > li::after {
     content: "";
@@ -697,7 +665,7 @@
     top: 0.2rem;
     width: 18px;
     height: 18px;
-    border: 4px solid var(--line);
+    border: 3px solid var(--route);
     border-radius: 99px;
     background: var(--canvas);
   }
@@ -717,11 +685,11 @@
   .queue > li:not(:last-child)::before {
     content: "";
     position: absolute;
-    inset-inline-start: 6px;
+    inset-inline-start: 7px;
     top: 1.625rem;
     bottom: -1.625rem;
-    width: 6px;
-    background: var(--line);
+    width: 4px;
+    background: var(--route);
   }
   .queue > li::after {
     content: "";
@@ -730,7 +698,7 @@
     top: 1rem;
     width: 18px;
     height: 18px;
-    border: 4px solid var(--line);
+    border: 3px solid var(--route);
     border-radius: 99px;
     background: var(--canvas);
   }
@@ -748,8 +716,8 @@
   .scale__rail {
     position: absolute;
     inset-inline: 10%;
-    top: calc(var(--dot) / 2 - 3px);
-    height: 6px;
+    top: calc(var(--dot) / 2 - 2px);
+    height: 4px;
     background: var(--haze-deep);
   }
   .scale__rail > i {
@@ -775,11 +743,9 @@
     place-items: center;
     width: var(--dot);
     height: var(--dot);
-    padding-top: 0.1875rem;
-    border: 5px solid var(--haze-deep);
+    border: 3px solid var(--haze-deep);
     border-radius: 99px;
     background: var(--canvas);
-    font-family: var(--font-display);
     font-size: 1rem;
     font-weight: 600;
     line-height: 1;
@@ -797,7 +763,7 @@
     color: var(--ink);
   }
   .scale__stop[data-picked] .scale__dot {
-    outline: 3px solid var(--line);
+    outline: 2px solid var(--line);
     outline-offset: 2px;
   }
   .scale__stop:has(input:focus-visible) .scale__dot {
@@ -954,45 +920,34 @@
   }
 
   /* ---------------------------------------------------------------- */
-  /* Sign-in: the title sits on the student line, which runs into a map */
+  /* Sign-in: a card, and the student line that runs on into a map      */
   /* ---------------------------------------------------------------- */
 
-  .auth-heading {
-    position: relative;
-    display: flex;
-    align-items: flex-end;
-    height: 8rem;
-    padding-bottom: 1.625rem;
+  .auth-card {
+    width: 100%;
+    max-width: var(--auth-card);
+    margin-inline: auto;
   }
-  .auth-heading__line {
-    position: absolute;
-    inset-inline: 0.75rem calc(-1 * var(--auth-gutter));
-    bottom: 0;
-    height: 11px;
-    transform: translateY(50%);
-    background: var(--student);
-  }
-  .auth-heading__marker {
-    position: absolute;
-    inset-inline-start: 0;
-    bottom: 0;
-    width: 28px;
-    height: 28px;
-    transform: translateY(50%);
-    border: 7px solid var(--student);
-    border-radius: 99px;
-    background: var(--canvas);
+  @media (min-width: 40rem) {
+    .auth-card {
+      padding: 2.25rem 2.5rem 2.5rem;
+      border: 1px solid var(--rule);
+      border-radius: 20px;
+      background: var(--canvas);
+      box-shadow: var(--shadow-raised);
+    }
   }
   @media (min-width: 64rem) {
-    /* Same height as ENTRY_Y in RouteMap, so the two halves of the line meet. */
-    .auth-heading {
-      height: 232px;
+    .auth-card {
+      position: relative;
+      z-index: 1;
+      margin-inline: 0;
     }
   }
 
   .route-map__line {
     fill: none;
-    stroke-width: 11;
+    stroke-width: 6;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
@@ -1003,6 +958,407 @@
     }
     .route-map__fade {
       animation: route-fade 300ms ease-out var(--wait, 0s) both;
+    }
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Landing page                                                      */
+  /* ---------------------------------------------------------------- */
+
+  .landing-title {
+    font-size: clamp(2.125rem, 1.35rem + 3.1vw, 3.375rem);
+    line-height: 1.14;
+    font-weight: 700;
+    letter-spacing: -0.012em;
+  }
+  html[lang="ar"] .landing-title {
+    line-height: 1.38;
+    letter-spacing: 0;
+  }
+  .landing-heading {
+    font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+    line-height: 1.3;
+    font-weight: 700;
+    text-wrap: balance;
+  }
+
+  /* The first picture. Everything in it is sized in em, so it shrinks as one piece. */
+  .scene {
+    container-type: inline-size;
+  }
+  .scene__stage {
+    --turn: 1;
+    position: relative;
+    width: 27em;
+    height: 29.5em;
+    margin-inline: auto;
+    font-size: min(1.0625rem, calc(100cqi / 27));
+    line-height: 1.5;
+  }
+  [dir="rtl"] .scene__stage {
+    --turn: -1;
+  }
+  .scene__letter,
+  .scene__request {
+    position: absolute;
+    border: 1px solid var(--rule);
+    background: var(--canvas);
+    box-shadow: var(--shadow-raised);
+  }
+  .scene__letter {
+    inset-inline-start: 0.6em;
+    top: 0.4em;
+    width: 22.5em;
+    height: 23em;
+    padding: 1.75em 2em;
+    border-radius: 0.6em;
+    rotate: calc(-2.5deg * var(--turn));
+  }
+  .scene__stamp,
+  .last-stop__stamp {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    width: 6.4em;
+    height: 6.4em;
+    border: 0.2em solid currentColor;
+    border-radius: 50%;
+    outline: 0.08em solid currentColor;
+    outline-offset: -0.55em;
+    font-size: 0.95em;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--college);
+    rotate: calc(12deg * var(--turn));
+  }
+  .scene__stamp {
+    position: absolute;
+    inset-inline-end: 1.5em;
+    top: 14.2em;
+  }
+  .scene__stamp svg,
+  .last-stop__stamp svg {
+    width: 1.5em;
+    height: 1.5em;
+  }
+  .scene__request {
+    inset-inline-end: 0;
+    top: 20.2em;
+    width: 23.5em;
+    padding: 1.1em 1.25em;
+    border-radius: 1.1em;
+    rotate: calc(1.25deg * var(--turn));
+  }
+  .scene__status {
+    display: grid;
+    justify-items: end;
+  }
+  .scene__status > * {
+    grid-area: 1 / 1;
+  }
+  .scene__line {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 1.1em;
+  }
+  .scene__line::before,
+  .scene__line i {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    top: calc(50% - 0.14em);
+    width: 100%;
+    height: 0.28em;
+    border-radius: 1em;
+    background: var(--track-ahead);
+  }
+  .scene__line i {
+    width: 43%;
+    background: var(--track);
+  }
+  .scene__line span {
+    z-index: 1;
+    width: 1.25em;
+    height: 1.25em;
+    border: 0.24em solid var(--track-ahead);
+    border-radius: 50%;
+    background: var(--canvas);
+  }
+  .scene__line span[data-state] {
+    border-color: var(--track);
+  }
+  .scene__line span[data-state="done"] {
+    background: var(--track);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .scene__letter {
+      animation: scene-arrive 640ms cubic-bezier(0.2, 0.7, 0.2, 1) 80ms both;
+    }
+    .scene__request {
+      animation: scene-arrive 640ms cubic-bezier(0.2, 0.7, 0.2, 1) 420ms both;
+    }
+    .scene__stamp {
+      animation: scene-stamp 260ms cubic-bezier(0.5, 0, 0.9, 0.6) 1250ms both;
+    }
+    .scene__status > :first-child {
+      animation: scene-leave 200ms ease-out 1600ms both;
+    }
+    .scene__status > :last-child {
+      animation: overlay-fade 260ms ease-out 1660ms both;
+    }
+    .scene__line i {
+      animation: scene-fill 900ms cubic-bezier(0.5, 0, 0.2, 1) 1950ms both;
+    }
+    .scene__line span[data-state] {
+      animation: scene-reach 180ms ease-out 1950ms backwards;
+    }
+    .scene__line span:nth-of-type(2) {
+      animation-delay: 2180ms;
+    }
+    .scene__line span:nth-of-type(3) {
+      animation-delay: 2380ms;
+    }
+    .scene__line span:nth-of-type(4) {
+      animation-delay: 2620ms;
+    }
+    .scene__week {
+      animation: overlay-fade 260ms ease-out 2620ms both;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scene__status > :first-child {
+      visibility: hidden;
+    }
+  }
+
+  /*
+   * The six steps stand on one line. On a phone it runs down the page. With more room it
+   * runs across, leaves at the end of a row and comes back in at the start of the next.
+   */
+  .journey {
+    --station: 2.25rem;
+    --row: 3rem;
+    display: grid;
+    gap: var(--row);
+    margin-top: 2.5rem;
+  }
+  .journey__stop {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--station) minmax(0, 1fr);
+    column-gap: 1rem;
+  }
+  .journey__number {
+    grid-area: 1 / 1;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--station);
+    height: var(--station);
+    border: 4px solid var(--route);
+    border-radius: 50%;
+    background: var(--page);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .journey__text {
+    grid-area: 1 / 2;
+    padding-top: 0.25rem;
+  }
+  .journey__picture {
+    grid-area: 2 / 2;
+    margin-top: 1.125rem;
+  }
+  .journey__screen {
+    container-type: inline-size;
+    padding: 1.125rem;
+    border: 1px solid var(--rule);
+    border-radius: 16px;
+    background: var(--canvas);
+    box-shadow: var(--shadow-card);
+  }
+  /* Where the card is narrow it shrinks as a whole, so that nothing in it is cut off. */
+  @media (width < 25.5rem) or (46rem <= width < 50rem) or (64rem <= width < 74rem) {
+    .journey__screen {
+      zoom: 0.88;
+    }
+  }
+  @media (width < 23.4rem) {
+    .journey__screen {
+      zoom: 0.78;
+    }
+  }
+  @media (width < 21rem) {
+    .journey__screen {
+      zoom: 0.7;
+    }
+  }
+  .journey__stop::before,
+  .journey__stop::after {
+    position: absolute;
+    background: var(--route);
+  }
+  .journey__stop:not(:last-child)::before {
+    content: "";
+    inset-inline-start: calc(var(--station) / 2 - 2px);
+    top: calc(var(--station) / 2);
+    bottom: calc(-1 * var(--row) - var(--station) / 2);
+    width: 4px;
+  }
+  @media (min-width: 46rem) {
+    .journey {
+      --column: 2rem;
+      --tray-height: 20.5rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3.5rem var(--column);
+    }
+    .journey__stop {
+      grid-template-columns: minmax(0, 1fr);
+      align-content: start;
+    }
+    .journey__picture,
+    .journey__number,
+    .journey__text {
+      grid-area: auto;
+    }
+    .journey__picture {
+      display: grid;
+      align-content: center;
+      justify-items: center;
+      height: var(--tray-height);
+      margin: 0;
+      padding-inline: 1.25rem;
+      border-radius: 20px;
+      background: var(--tray);
+    }
+    .journey__screen {
+      width: min(100%, 20rem);
+      box-shadow: var(--shadow-raised);
+    }
+    .journey__number {
+      margin-top: 1.5rem;
+    }
+    .journey__text {
+      padding-top: 0.875rem;
+      padding-inline-end: 1rem;
+    }
+    .journey__stop:not(:last-child)::before,
+    .journey__stop::after {
+      top: calc(var(--tray-height) + 1.5rem + var(--station) / 2 - 2px);
+      bottom: auto;
+      height: 4px;
+    }
+    .journey__stop:not(:last-child)::before {
+      inset-inline-start: calc(var(--station) / 2);
+      width: calc(100% + var(--column));
+    }
+    .journey__stop::after {
+      inset-inline-end: calc(100% - var(--station) / 2);
+      width: 100vw;
+    }
+  }
+  @media (46rem <= width < 64rem) {
+    .journey__stop:nth-child(2n):not(:last-child)::before {
+      width: 100vw;
+    }
+    .journey__stop:nth-child(2n + 3)::after {
+      content: "";
+    }
+  }
+  @media (min-width: 64rem) {
+    .journey {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: 4.5rem;
+    }
+    .journey__stop:nth-child(3n):not(:last-child)::before {
+      width: 100vw;
+    }
+    .journey__stop:nth-child(3n + 4)::after {
+      content: "";
+    }
+  }
+
+  .last-stop {
+    --turn: 1;
+    position: relative;
+    display: grid;
+    gap: 2.5rem;
+    overflow: hidden;
+    padding: clamp(1.75rem, 5vw, 4rem) clamp(1.75rem, 5vw, 4rem) 0;
+    border-radius: 24px;
+    background: var(--wash);
+  }
+  [dir="rtl"] .last-stop {
+    --turn: -1;
+  }
+  .last-stop__letter {
+    display: grid;
+    align-content: start;
+    justify-self: center;
+    gap: 0.75em;
+    width: min(100%, 19em);
+    height: 12.75em;
+    padding: 1.75em 1.75em 0;
+    border: 1px solid var(--rule);
+    border-bottom: 0;
+    border-radius: 0.6em 0.6em 0 0;
+    --paper: var(--canvas);
+    background: var(--paper);
+    box-shadow: var(--shadow-raised);
+    rotate: calc(2deg * var(--turn));
+    translate: 0 0.75em;
+  }
+  /* What lies on top is lighter, in the dark too. */
+  .dark .last-stop__letter {
+    --paper: color-mix(in oklab, var(--canvas), var(--action) 16%);
+    border-color: transparent;
+  }
+  .last-stop__letter i {
+    height: 0.5em;
+    border-radius: 1em;
+    background: color-mix(in oklab, var(--ink) 9%, transparent);
+  }
+  .last-stop__letter i:nth-of-type(2) {
+    width: 88%;
+  }
+  .last-stop__letter i:nth-of-type(3) {
+    width: 42%;
+  }
+  .last-stop__place {
+    position: absolute;
+    inset-inline-end: 1.5em;
+    top: 4.6em;
+    border: 0.12em dashed var(--field);
+    border-radius: 50%;
+    background: var(--paper);
+  }
+  .last-stop__stamp {
+    margin: -0.12em;
+    border-radius: 50%;
+    background: var(--paper);
+    opacity: 0;
+    scale: 1.5;
+    transition:
+      opacity 160ms ease-in,
+      scale 220ms cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  .last-stop:has(a:hover, a:focus-visible) .last-stop__stamp {
+    opacity: 1;
+    scale: 1;
+  }
+  @media (min-width: 46rem) {
+    .last-stop {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+    }
+    .last-stop > :first-child {
+      padding-bottom: clamp(1.75rem, 5vw, 4rem);
+    }
+    .last-stop__letter {
+      width: 19em;
+      height: 14em;
     }
   }
 
@@ -1062,6 +1418,34 @@
 @keyframes route-fade {
   from {
     opacity: 0;
+  }
+}
+@keyframes scene-arrive {
+  from {
+    opacity: 0;
+    translate: 0 1.75em;
+  }
+}
+@keyframes scene-stamp {
+  from {
+    opacity: 0;
+    scale: 1.7;
+  }
+}
+@keyframes scene-leave {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes scene-fill {
+  from {
+    width: 0;
+  }
+}
+@keyframes scene-reach {
+  from {
+    border-color: var(--track-ahead);
+    background: var(--canvas);
   }
 }
 @keyframes overlay-fade {

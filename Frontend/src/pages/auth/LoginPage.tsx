@@ -56,7 +56,7 @@ export const LoginPage: React.FC = () => {
     <>
       <AuthHeading title={t('auth.signIn')} lead={t('auth.signInLead')} />
 
-      <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-7 grid max-w-md gap-5">
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-7 grid gap-5">
         {failure && (
           <div role="alert">
             <Notice tone="stop">{failure}</Notice>
@@ -83,7 +83,7 @@ export const LoginPage: React.FC = () => {
         </Button>
       </form>
 
-      <p className="mt-7 max-w-md text-ink-soft">
+      <p className="mt-7 text-ink-soft">
         {t('auth.newHere')}{' '}
         <Link to="/register" className="font-medium text-ink underline decoration-field underline-offset-4 hover:decoration-ink">
           {t('auth.createAccount')}

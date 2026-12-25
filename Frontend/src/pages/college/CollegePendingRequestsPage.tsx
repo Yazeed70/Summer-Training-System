@@ -160,7 +160,7 @@ export const CollegePendingRequestsPage: React.FC = () => {
     {
       header: t('college.requests.student'),
       role: 'lead',
-      cell: (r) => <RowTitle mark={<Avatar name={r.studentName} line="student" />} title={r.studentName} onOpen={() => joinSheet.open(r)} />,
+      cell: (r) => <RowTitle mark={<Avatar name={r.studentName} />} title={r.studentName} onOpen={() => joinSheet.open(r)} />,
     },
     {
       header: t('college.requests.proof'),
@@ -183,7 +183,7 @@ export const CollegePendingRequestsPage: React.FC = () => {
     {
       header: t('college.requests.student'),
       role: 'lead',
-      cell: (r) => <RowTitle mark={<Avatar name={r.studentName} line="student" />} title={r.studentName} onOpen={() => trainingSheet.open(r)} />,
+      cell: (r) => <RowTitle mark={<Avatar name={r.studentName} />} title={r.studentName} onOpen={() => trainingSheet.open(r)} />,
     },
     {
       header: t('college.requests.company'),

@@ -153,7 +153,6 @@
     "errMismatch": "The passwords do not match"
   },
   "map": {
-    "caption": "Follow your summer training from the acceptance letter to the final evaluation.",
     "student": "Student",
     "college": "College",
     "company": "Company",
@@ -161,6 +160,98 @@
     "approval": "College approval",
     "weeks": "Training weeks",
     "final": "Final evaluation"
+  },
+  "landing": {
+    "title": "Your summer training, from the acceptance letter to the final grade",
+    "lead": "Students, colleges and companies work in one place. Send your training request, follow your weeks, submit your reports and read your grades.",
+    "steps": {
+      "title": "How your training runs",
+      "lead": "Six stops, and at each one you see whose turn it is.",
+      "account": {
+        "title": "Create your account",
+        "body": "Your name, a username and a password are enough to start."
+      },
+      "college": {
+        "title": "Join your college",
+        "body": "Pick your college and attach your student card. Once the college accepts you, your training pages open up."
+      },
+      "request": {
+        "title": "Send your training request",
+        "body": "Choose the company and your dates, and attach the acceptance letter it gave you."
+      },
+      "approval": {
+        "title": "Get your college's answer",
+        "body": "It appears in the portal, with a note if your college wants to tell you something."
+      },
+      "reports": {
+        "title": "Submit your reports",
+        "body": "Your college and company post short forms. You see what is due and fill it in online."
+      },
+      "grades": {
+        "title": "Read your grades",
+        "body": "Your company and your college grade the reports from poor to excellent and leave you a comment."
+      }
+    },
+    "parties": {
+      "title": "Each side sees its own work",
+      "lead": "Everyone signs in at the same door. What opens after that depends on your role.",
+      "student": {
+        "title": "Students",
+        "one": "Send training requests and follow every answer",
+        "two": "Fill in reports before they are due",
+        "three": "Open the college's guides, and know who to ask"
+      },
+      "college": {
+        "title": "Colleges",
+        "one": "Answer requests to join and requests to train",
+        "two": "Write report forms with your own questions",
+        "three": "Grade reports and share documents with students"
+      },
+      "company": {
+        "title": "Companies",
+        "one": "See who trains with you, and from which college",
+        "two": "Write report forms for your trainees",
+        "three": "Grade every report and add a comment"
+      }
+    },
+    "facts": {
+      "title": "Good to know before you start",
+      "letter": {
+        "title": "The acceptance letter comes first",
+        "body": "You need it from the company before you can send a request. A PDF or a clear photo works."
+      },
+      "unlisted": {
+        "title": "Is your company not listed?",
+        "body": "Type its name in the request, as it is written in the letter."
+      },
+      "rejected": {
+        "title": "A rejection is not the end",
+        "body": "You can read why in the portal, and then send a new request."
+      },
+      "representative": {
+        "title": "Do you represent a college or a company?",
+        "body": "Create an account the same way, then ask for the representative role. An administrator reviews it."
+      }
+    },
+    "last": {
+      "title": "Is your acceptance letter ready?",
+      "body": "Create your account and send your request today."
+    },
+    "sample": {
+      "student": "Omar Al-Harbi",
+      "username": "omar.harbi",
+      "company": "Noor Digital",
+      "city": "Riyadh",
+      "college": "College of Engineering",
+      "role": "Student role",
+      "letter": "We are glad to accept {{student}} for summer training with us, from {{start}} to {{end}}.",
+      "signer": "Training manager",
+      "week": "Week {{week}} of {{weeks}}",
+      "weekLog": "Week {{week}} log",
+      "note": "All set. Enjoy your training!",
+      "comment": "Learns quickly and asks good questions.",
+      "commentCollege": "A clear, well-organised report."
+    }
   },
   "notFound": {
     "title": "There is no page at this address",

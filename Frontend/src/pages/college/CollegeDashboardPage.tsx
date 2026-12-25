@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Plus } from 'lucide-react';
+import { FileText, GraduationCap, LayoutTemplate, Plus } from 'lucide-react';
 import { collegeService } from '../../api/collegeService';
 import { trainingService } from '../../api/trainingService';
 import { reportsService } from '../../api/reportsService';
@@ -10,7 +10,7 @@ import { PendingTrainingRequestDto } from '../../types/training';
 import { useLoad } from '../../hooks/useLoad';
 import { requestState } from '../../lib/status';
 import { formatDateRange, isolate } from '../../lib/format';
-import { buttonClass, Figures, LoadFailed, PageHeader, Queue, Sign } from '../../components/ui';
+import { Board, buttonClass, LoadFailed, PageHeader, Queue } from '../../components/ui';
 import { CollegeDocuments } from '../../components/documents/CollegeDocuments';
 
 const REQUESTS = '/college/pending-requests';
@@ -65,41 +65,37 @@ export const CollegeDashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      <Sign>
-        <PageHeader
-          title={loading ? t('nav.overview') : profile?.name || t('nav.overview')}
-          tabTitle={t('nav.overview')}
-          lead={loading ? undefined : t('college.waiting', { count: waiting })}
-          onRefresh={reload}
-          actions={
-            <>
-              <Link to="/college/templates?new=1" className={buttonClass('outline')}>
-                <Plus className="size-[1.125em]" aria-hidden />
-                {t('college.home.newTemplate')}
+      <PageHeader
+        title={loading ? t('nav.overview') : profile?.name || t('nav.overview')}
+        tabTitle={t('nav.overview')}
+        lead={loading ? undefined : t('college.waiting', { count: waiting })}
+        onRefresh={reload}
+        actions={
+          <>
+            <Link to="/college/templates?new=1" className={buttonClass('outline')}>
+              <Plus className="size-[1.125em]" aria-hidden />
+              {t('college.home.newTemplate')}
+            </Link>
+            {waiting > 0 && (
+              <Link to={joining.length > 0 ? REQUESTS : `${REQUESTS}?list=training`} className={buttonClass()}>
+                {t('college.home.reviewAll')}
               </Link>
-              {waiting > 0 && (
-                <Link to={joining.length > 0 ? REQUESTS : `${REQUESTS}?list=training`} className={buttonClass()}>
-                  {t('college.home.reviewAll')}
-                </Link>
-              )}
-            </>
-          }
-        />
-        <Figures
-          board
-          loading={loading}
-          items={[
-            { label: t('nav.students'), value: profile?.totalStudents ?? 0, to: '/college/students' },
-            { label: t('nav.templates'), value: templates, to: '/college/templates' },
-            { label: t('organisation.college.documents'), value: documents.length, to: '#documents' },
-          ]}
-        />
-      </Sign>
+            )}
+          </>
+        }
+      />
+      <Board
+        loading={loading}
+        items={[
+          { label: t('nav.students'), value: profile?.totalStudents ?? 0, to: '/college/students', icon: <GraduationCap />, tone: 'student' },
+          { label: t('nav.templates'), value: templates, to: '/college/templates', icon: <LayoutTemplate /> },
+          { label: t('organisation.college.documents'), value: documents.length, to: '#documents', icon: <FileText /> },
+        ]}
+      />
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Queue
           title={t('college.requests.join')}
-          line="college"
           loading={loading}
           action={t('college.home.review')}
           to={REQUESTS}
@@ -113,7 +109,6 @@ export const CollegeDashboardPage: React.FC = () => {
         />
         <Queue
           title={t('college.requests.training')}
-          line="college"
           loading={loading}
           action={t('college.home.review')}
           to={`${REQUESTS}?list=training`}

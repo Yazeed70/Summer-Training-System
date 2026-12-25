@@ -94,7 +94,7 @@ export const Evaluation: React.FC<EvaluationProps> = ({ by, score, comment, eval
     <section className={cn('rounded-xl px-4 py-3.5', by === 'company' ? 'bg-company-soft' : 'bg-college-soft')}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4">
         <h3 className="text-sm font-medium">{t(`reports.evaluationBy.${by}`)}</h3>
-        <p className="font-display text-lg font-semibold">{grade ? t(`grades.${grade}`) : t('grades.none')}</p>
+        <p className="text-lg font-bold">{grade ? t(`grades.${grade}`) : t('grades.none')}</p>
       </div>
       {comment ? (
         <p dir="auto" className="mt-1 whitespace-pre-line">

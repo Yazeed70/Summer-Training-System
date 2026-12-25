@@ -18,9 +18,8 @@ export const Directory: React.FC<{ kind: 'colleges' | 'companies'; load: () => P
   const [query, setQuery] = useState('');
   const shown = items.filter((item) => matches(query, item.name, item.address));
 
-  const line = kind === 'colleges' ? 'college' : 'company';
   const columns: Column<Organisation>[] = [
-    { header: t(`directory.${kind}.name`), role: 'lead', className: 'md:w-[45%]', cell: (item) => <RowTitle mark={<Avatar place name={item.name} line={line} />} title={item.name} /> },
+    { header: t(`directory.${kind}.name`), role: 'lead', className: 'md:w-[45%]', cell: (item) => <RowTitle mark={<Avatar place name={item.name} />} title={item.name} /> },
     { header: t('directory.address'), cell: (item) => <bdi>{item.address || t('common.notGiven')}</bdi> },
     { header: t(`directory.${kind}.people`), cell: (item) => item.totalStudents ?? 0 },
   ];

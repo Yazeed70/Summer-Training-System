@@ -8,7 +8,7 @@ import { userService } from '../../api/userService';
 import { enRoles } from '../../types/enums';
 import { UpgradeRequestDetailsDto, UserProfileResponseDto } from '../../types/dashboard';
 import { useLoad } from '../../hooks/useLoad';
-import { partyOf, requestState } from '../../lib/status';
+import { requestState } from '../../lib/status';
 import { copyText } from '../../lib/clipboard';
 import { formatDate } from '../../lib/format';
 import { Aside, Avatar, Button, buttonClass, DetailList, IconButton, Input, LoadFailed, PageHeader, Section, Skeleton } from '../../components/ui';
@@ -203,7 +203,7 @@ export const ProfilePage: React.FC = () => {
             ) : (
               <>
                 <div className="mt-4 mb-5 flex items-center gap-4 border-b border-rule pb-5">
-                  <Avatar size="lg" name={profile?.name} line={partyOf(role)} />
+                  <Avatar size="lg" name={profile?.name} />
                   <div className="min-w-0">
                     <p className="font-medium break-words">
                       <bdi>{profile?.name}</bdi>
