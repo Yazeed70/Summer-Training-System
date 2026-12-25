@@ -6,6 +6,9 @@ import { router } from './router';
 import './i18n';
 
 import { GlobalErrorModal } from './components/ui/GlobalErrorModal';
+import { Mark } from './components/ui/StatusMark';
+import { useThemeStore } from './store/useThemeStore';
+import { useLanguage } from './hooks/useLanguage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -18,11 +21,31 @@ const queryClient = new QueryClient({
 });
 
 export const App: React.FC = () => {
+  const theme = useThemeStore((state) => state.theme);
+  const { isArabic } = useLanguage();
+
   return (
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
       <GlobalErrorModal />
-      <Toaster position="top-right" richColors closeButton />
+      <Toaster
+        theme={theme}
+        dir={isArabic ? 'rtl' : 'ltr'}
+        // Side panels open at the end of the page and keep their buttons at the bottom, so messages go to the other corner.
+        position={isArabic ? 'bottom-right' : 'bottom-left'}
+        closeButton
+        style={
+          {
+            '--normal-bg': theme === 'dark' ? 'var(--haze-deep)' : 'var(--canvas)',
+            '--normal-border': 'var(--rule)',
+            '--normal-text': 'var(--ink)',
+            '--border-radius': '14px',
+            fontFamily: 'inherit',
+          } as React.CSSProperties
+        }
+        toastOptions={{ className: 'text-sm!' }}
+        icons={{ success: <Mark kind="done" className="size-5" />, error: <Mark kind="stop" className="size-5" /> }}
+      />
     </QueryClientProvider>
   );
 };

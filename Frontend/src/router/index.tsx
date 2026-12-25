@@ -2,10 +2,11 @@ import React from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 
 // Layouts & Protection
+import { RootLayout } from '../layouts/RootLayout';
 import { AuthLayout } from '../layouts/AuthLayout';
 import { DashboardLayout } from '../layouts/DashboardLayout';
 import { ProtectedRoute } from '../components/common/ProtectedRoute';
-import { RoleIndexRedirect } from '../components/common/RoleIndexRedirect';
+import { FrontDoor } from '../components/common/FrontDoor';
 
 // Auth Pages
 import { LoginPage } from '../pages/auth/LoginPage';
@@ -49,80 +50,87 @@ import { StudentReportsPage } from '../pages/student/StudentReportsPage';
 import { enRoles } from '../types/enums';
 
 export const router = createBrowserRouter([
-  // Public Auth Routes
   {
-    element: <AuthLayout />,
+    element: <RootLayout />,
     children: [
-      { path: '/login', element: <LoginPage /> },
-      { path: '/register', element: <RegisterPage /> },
-    ],
-  },
+      // The landing page, or the overview of whoever is signed in
+      { path: '/', element: <FrontDoor /> },
 
-  // Protected App Routes
-  {
-    element: <ProtectedRoute />,
-    children: [
+      // Public Auth Routes
       {
-        element: <DashboardLayout />,
+        element: <AuthLayout />,
         children: [
-          { path: '/', element: <RoleIndexRedirect /> },
-          { path: '/profile', element: <ProfilePage /> },
-          { path: '/user/upgrades', element: <UserUpgradesPage /> },
-          { path: '/user/colleges', element: <PublicCollegesPage /> },
-          { path: '/user/companies', element: <PublicCompaniesPage /> },
+          { path: '/login', element: <LoginPage /> },
+          { path: '/register', element: <RegisterPage /> },
+        ],
+      },
 
-          // SuperAdmin Routes
+      // Protected App Routes
+      {
+        element: <ProtectedRoute />,
+        children: [
           {
-            element: <ProtectedRoute allowedRoles={[enRoles.SuperAdmin]} />,
+            element: <DashboardLayout />,
             children: [
-              { path: '/admin', element: <AdminDashboardPage /> },
-              { path: '/admin/users', element: <AdminUsersPage /> },
-              { path: '/admin/colleges', element: <AdminCollegesPage /> },
-              { path: '/admin/companies', element: <AdminCompaniesPage /> },
-              { path: '/admin/upgrades', element: <AdminUpgradesPage /> },
-            ],
-          },
+              { path: '/profile', element: <ProfilePage /> },
+              { path: '/user/upgrades', element: <UserUpgradesPage /> },
+              { path: '/user/colleges', element: <PublicCollegesPage /> },
+              { path: '/user/companies', element: <PublicCompaniesPage /> },
 
-          // CollegeRep Routes
-          {
-            element: <ProtectedRoute allowedRoles={[enRoles.CollegeRep]} />,
-            children: [
-              { path: '/college', element: <CollegeDashboardPage /> },
-              { path: '/college/profile', element: <CollegeProfilePage /> },
-              { path: '/college/students', element: <CollegeStudentsPage /> },
-              { path: '/college/pending-requests', element: <CollegePendingRequestsPage /> },
-              { path: '/college/templates', element: <CollegeTemplatesPage /> },
-              { path: '/college/evaluations', element: <CollegeEvaluationsPage /> },
-            ],
-          },
+              // SuperAdmin Routes
+              {
+                element: <ProtectedRoute allowedRoles={[enRoles.SuperAdmin]} />,
+                children: [
+                  { path: '/admin', element: <AdminDashboardPage /> },
+                  { path: '/admin/users', element: <AdminUsersPage /> },
+                  { path: '/admin/colleges', element: <AdminCollegesPage /> },
+                  { path: '/admin/companies', element: <AdminCompaniesPage /> },
+                  { path: '/admin/upgrades', element: <AdminUpgradesPage /> },
+                ],
+              },
 
-          // CompanyRep Routes
-          {
-            element: <ProtectedRoute allowedRoles={[enRoles.CompanyRep]} />,
-            children: [
-              { path: '/company', element: <CompanyDashboardPage /> },
-              { path: '/company/profile', element: <CompanyProfilePage /> },
-              { path: '/company/trainees', element: <CompanyTraineesPage /> },
-              { path: '/company/templates', element: <CompanyTemplatesPage /> },
-              { path: '/company/evaluations', element: <CompanyEvaluationsPage /> },
-            ],
-          },
+              // CollegeRep Routes
+              {
+                element: <ProtectedRoute allowedRoles={[enRoles.CollegeRep]} />,
+                children: [
+                  { path: '/college', element: <CollegeDashboardPage /> },
+                  { path: '/college/profile', element: <CollegeProfilePage /> },
+                  { path: '/college/students', element: <CollegeStudentsPage /> },
+                  { path: '/college/pending-requests', element: <CollegePendingRequestsPage /> },
+                  { path: '/college/templates', element: <CollegeTemplatesPage /> },
+                  { path: '/college/evaluations', element: <CollegeEvaluationsPage /> },
+                ],
+              },
 
-          // Student Routes
-          {
-            element: <ProtectedRoute allowedRoles={[enRoles.Student]} />,
-            children: [
-              { path: '/student', element: <StudentDashboardPage /> },
-              { path: '/student/college', element: <StudentCollegePage /> },
-              { path: '/student/reports', element: <StudentReportsPage /> },
+              // CompanyRep Routes
+              {
+                element: <ProtectedRoute allowedRoles={[enRoles.CompanyRep]} />,
+                children: [
+                  { path: '/company', element: <CompanyDashboardPage /> },
+                  { path: '/company/profile', element: <CompanyProfilePage /> },
+                  { path: '/company/trainees', element: <CompanyTraineesPage /> },
+                  { path: '/company/templates', element: <CompanyTemplatesPage /> },
+                  { path: '/company/evaluations', element: <CompanyEvaluationsPage /> },
+                ],
+              },
+
+              // Student Routes
+              {
+                element: <ProtectedRoute allowedRoles={[enRoles.Student]} />,
+                children: [
+                  { path: '/student', element: <StudentDashboardPage /> },
+                  { path: '/student/college', element: <StudentCollegePage /> },
+                  { path: '/student/reports', element: <StudentReportsPage /> },
+                ],
+              },
             ],
           },
         ],
       },
+
+      // Fallbacks
+      { path: '/unauthorized', element: <UnauthorizedPage /> },
+      { path: '*', element: <NotFoundPage /> },
     ],
   },
-
-  // Fallbacks
-  { path: '/unauthorized', element: <UnauthorizedPage /> },
-  { path: '*', element: <NotFoundPage /> },
 ]);

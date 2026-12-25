@@ -18,7 +18,7 @@ const ERROR_CODE_MESSAGES: Record<string, { ar: string; en: string; titleAr?: st
     ar: 'اسم المستخدم أو كلمة المرور غير صحيحة. يرجى التحقق من البيانات المدخلة وإعادة المحاولة.',
     en: 'Invalid username or password. Please verify your credentials and try again.',
     titleAr: 'خطأ في تسجيل الدخول',
-    titleEn: 'Authentication Failed',
+    titleEn: 'Sign-in failed',
   },
   USER_NOT_FOUND: {
     ar: 'لم يتم العثور على حساب المستخدم المطلوب في النظام.',
@@ -32,7 +32,7 @@ const ERROR_CODE_MESSAGES: Record<string, { ar: string; en: string; titleAr?: st
     ar: 'هذا الحساب غير نشط حالياً. يرجى التواصل مع إدارة النظام لتفعيل الحساب.',
     en: 'This account is currently inactive. Please contact the administrator for activation.',
     titleAr: 'الحساب غير مفعّل',
-    titleEn: 'Account Inactive',
+    titleEn: 'Account inactive',
   },
   CANNOT_MODIFY_SUPERADMIN: {
     ar: 'لا يمكن تعديل أو تعطيل حساب المشرف العام الرئيسي للنظام.',
@@ -42,13 +42,13 @@ const ERROR_CODE_MESSAGES: Record<string, { ar: string; en: string; titleAr?: st
     ar: 'ليس لديك الصلاحيات الكافية للوصول إلى هذا المورد أو تنفيذ هذا الإجراء.',
     en: 'You do not have sufficient permissions to access this resource or perform this action.',
     titleAr: 'غير مصرح',
-    titleEn: 'Access Denied',
+    titleEn: 'Access denied',
   },
   ACCESS_DENIED: {
     ar: 'تم رفض الوصول. ليس لديك الصلاحية المناسبة للقيام بهذه العملية.',
     en: 'Access denied. You do not have permission to execute this operation.',
     titleAr: 'تم رفض الوصول',
-    titleEn: 'Access Denied',
+    titleEn: 'Access denied',
   },
   CURRENT_PASSWORD_REQUIRED: {
     ar: 'يرجى إدخال كلمة المرور الحالية لتأكيد التغييرات.',
@@ -73,8 +73,8 @@ const ERROR_CODE_MESSAGES: Record<string, { ar: string; en: string; titleAr?: st
     en: 'The requested role was not found.',
   },
   INVALID_REQUESTED_ROLE: {
-    ar: 'طلب الترقية للدور المحدد غير متاح أو غير مسموح به.',
-    en: 'The requested role upgrade is not permitted or unavailable.',
+    ar: 'لا يمكن طلب هذا الدور.',
+    en: 'This role cannot be requested.',
   },
 
   // Students & Training
@@ -98,7 +98,7 @@ const ERROR_CODE_MESSAGES: Record<string, { ar: string; en: string; titleAr?: st
     ar: 'لديك طلب تدريب قيد المراجعة بالفعل. لا يمكن إرسال طلب جديد حتى تتم معالجة طلبك الحالي.',
     en: 'You already have a pending training request. You cannot submit a new request until your current one is processed.',
     titleAr: 'يوجد طلب معلق',
-    titleEn: 'Existing Pending Request',
+    titleEn: 'A request is already waiting',
   },
   COMPANY_ID_MISSING: {
     ar: 'يرجى اختيار جهة التدريب (الشركة) أولاً للمتابعة.',
@@ -181,14 +181,14 @@ const ERROR_CODE_MESSAGES: Record<string, { ar: string; en: string; titleAr?: st
     en: 'A college with this name already exists.',
   },
 
-  // Upgrade Requests
+  // Role requests
   UPGRADE_REQUEST_NOT_FOUND: {
-    ar: 'طلب ترقية الحساب المحدد غير موجود.',
-    en: 'The specified upgrade request was not found.',
+    ar: 'طلب الدور المحدد غير موجود.',
+    en: 'The specified role request was not found.',
   },
   UPGRADE_REQUEST_ALREADY_PROCESSED: {
     ar: 'تمت معالجة هذا الطلب سابقاً ولا يمكن إعادة اتخاذ إجراء بشأنه.',
-    en: 'This upgrade request has already been processed.',
+    en: 'This role request has already been answered.',
   },
 
   // Reports & Templates
@@ -222,13 +222,13 @@ const ERROR_CODE_MESSAGES: Record<string, { ar: string; en: string; titleAr?: st
     ar: 'حدث خطأ غير متوقع في الخادم أثناء معالجة طلبك. نعتذر عن الإزعاج، يرجى المحاولة لاحقاً.',
     en: 'An unexpected server error occurred while processing your request. Please try again later.',
     titleAr: 'خطأ غير متوقع',
-    titleEn: 'Unexpected Server Error',
+    titleEn: 'Unexpected server error',
   },
   DATABASE_ERROR: {
     ar: 'حدث خطأ أثناء الاتصال بقاعدة البيانات. يرجى المحاولة بعد قليل.',
     en: 'A database error occurred. Please try again shortly.',
     titleAr: 'خطأ في قاعدة البيانات',
-    titleEn: 'Database Error',
+    titleEn: 'Database error',
   },
 };
 
@@ -265,15 +265,15 @@ export function formatApiError(error: any): FormattedApiError {
   let title = isArabic ? 'تنبيه' : 'Notice';
 
   if (status === 401) {
-    title = isArabic ? 'انتهت الجلسة' : 'Session Expired';
+    title = isArabic ? 'انتهت الجلسة' : 'Session expired';
   } else if (status === 403) {
-    title = isArabic ? 'غير مصرح بالوصول' : 'Access Denied';
+    title = isArabic ? 'غير مصرح بالوصول' : 'Access denied';
   } else if (status === 404) {
-    title = isArabic ? 'العنصر غير موجود' : 'Not Found';
+    title = isArabic ? 'العنصر غير موجود' : 'Not found';
   } else if (status === 409) {
     title = isArabic ? 'تعارض في البيانات' : 'Conflict';
   } else if (status === 500) {
-    title = isArabic ? 'خطأ في النظام' : 'System Error';
+    title = isArabic ? 'خطأ في النظام' : 'System error';
   } else if (data?.title) {
     title = data.title;
   }
@@ -281,8 +281,13 @@ export function formatApiError(error: any): FormattedApiError {
   // Determine localized message
   let message = '';
 
+  // 0. Fields the server refused: they come as a list and without a message of their own
+  if (isValidationError) {
+    title = isArabic ? 'راجع البيانات' : 'Check the details';
+    message = isArabic ? 'لم يقبل الخادم ما يلي:' : 'The server did not accept the following:';
+  }
   // 1. If we have a known backend errorCode, use its friendly localized mapping
-  if (errorCode && ERROR_CODE_MESSAGES[errorCode]) {
+  else if (errorCode && ERROR_CODE_MESSAGES[errorCode]) {
     const item = ERROR_CODE_MESSAGES[errorCode];
     message = isArabic ? item.ar : item.en;
     if (isArabic && item.titleAr) title = item.titleAr;
@@ -304,7 +309,7 @@ export function formatApiError(error: any): FormattedApiError {
   }
   // 5. Handle Network Error
   else if (error?.code === 'ERR_NETWORK' || error?.message === 'Network Error') {
-    title = isArabic ? 'تعذر الاتصال بالخادم' : 'Connection Error';
+    title = isArabic ? 'تعذر الاتصال بالخادم' : 'Connection error';
     message = isArabic
       ? 'يرجى التحقق من اتصالك بالإنترنت والمحاولة مجدداً.'
       : 'Please check your internet connection and try again.';

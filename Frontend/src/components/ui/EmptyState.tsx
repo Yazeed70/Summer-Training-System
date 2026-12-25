@@ -1,25 +1,58 @@
 import React from 'react';
-import { FolderOpen } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { cn } from '../../lib/cn';
+import { Button } from './Button';
 
 export interface EmptyStateProps {
-  title?: string;
-  description?: string;
-  icon?: React.ReactNode;
+  title: string;
+  body?: string;
   action?: React.ReactNode;
+  className?: string;
 }
 
-export const EmptyState: React.FC<EmptyStateProps> = ({
-  title = 'No records found',
-  description = 'There are currently no items to display.',
-  icon = <FolderOpen className="w-10 h-10 text-slate-400 dark:text-slate-600" />,
-  action,
-}) => {
+/** A line that is planned but has no stop on it yet. Padded for a panel. */
+export const EmptyState: React.FC<EmptyStateProps> = ({ title, body, action, className }) => (
+  <div className={cn('px-(--pad) py-10', className)}>
+    <svg viewBox="0 0 148 24" className="h-6 w-37 text-field rtl:-scale-x-100" aria-hidden>
+      <path d="M2 12h52M80 12h64" fill="none" stroke="currentColor" strokeWidth="4" strokeDasharray="8 7" strokeLinecap="round" />
+      <circle cx="67" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="4" />
+    </svg>
+    <p className="mt-4 text-lg font-medium">{title}</p>
+    {body && <p className="mt-1 max-w-prose text-ink-soft">{body}</p>}
+    {action && <div className="mt-5">{action}</div>}
+  </div>
+);
+
+/** Shown in place of the content when a page could not load. */
+export const LoadFailed: React.FC<{ onRetry: () => void; busy?: boolean }> = ({ onRetry, busy }) => {
+  const { t } = useTranslation();
   return (
-    <div className="flex flex-col items-center justify-center py-12 px-4 text-center rounded-xl border border-dashed border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/30">
-      <div className="p-3 bg-white dark:bg-slate-800 rounded-full shadow-xs mb-3">{icon}</div>
-      <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{title}</h3>
-      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 max-w-sm">{description}</p>
-      {action && <div className="mt-4">{action}</div>}
-    </div>
+    <EmptyState
+      className="panel"
+      title={t('common.loadFailed')}
+      body={t('common.loadFailedBody')}
+      action={
+        <Button variant="outline" onClick={onRetry} isLoading={busy}>
+          {t('common.retry')}
+        </Button>
+      }
+    />
+  );
+};
+
+/** Shown when a search or filter leaves nothing. */
+export const NoMatches: React.FC<{ onClear: () => void; className?: string }> = ({ onClear, className }) => {
+  const { t } = useTranslation();
+  return (
+    <EmptyState
+      className={className}
+      title={t('common.noMatches')}
+      body={t('common.noMatchesBody')}
+      action={
+        <Button variant="outline" onClick={onClear}>
+          {t('common.clearFilters')}
+        </Button>
+      }
+    />
   );
 };

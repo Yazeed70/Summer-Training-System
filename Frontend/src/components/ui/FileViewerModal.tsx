@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from 'react';
-import { Download, FileText, Loader2, AlertCircle } from 'lucide-react';
-import { Modal } from './Modal';
+import React, { useEffect, useRef, useState } from 'react';
+import { Download } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Dialog } from './Overlay';
 import { Button } from './Button';
 
 export interface FileViewerModalProps {
@@ -12,138 +13,106 @@ export interface FileViewerModalProps {
   fileName?: string;
 }
 
+const extensionFor = (mime: string) =>
+  mime.includes('png') ? '.png' : mime.includes('jpeg') || mime.includes('jpg') ? '.jpg' : mime.includes('pdf') ? '.pdf' : '';
+
 export const FileViewerModal: React.FC<FileViewerModalProps> = ({
   isOpen,
   onClose,
-  title = 'Document Viewer',
+  title,
   fetchBlob,
-  blobUrl: externalBlobUrl,
+  blobUrl: externalUrl,
   fileName = 'document',
 }) => {
-  const [objectUrl, setObjectUrl] = useState<string | null>(null);
-  const [mimeType, setMimeType] = useState<string>('');
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { t } = useTranslation();
+  const [url, setUrl] = useState<string | null>(null);
+  const [mime, setMime] = useState('');
+  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
+
+  // Callers pass an inline function, so read it through a ref: the file is fetched once per opening.
+  const fetchRef = useRef(fetchBlob);
+  fetchRef.current = fetchBlob;
 
   useEffect(() => {
-    let createdUrl: string | null = null;
+    if (!isOpen) return;
+    let created: string | null = null;
+    let cancelled = false;
 
-    if (isOpen) {
-      if (externalBlobUrl) {
-        setObjectUrl(externalBlobUrl);
-        setLoading(false);
-        setError(null);
-      } else if (fetchBlob) {
-        setLoading(true);
-        setError(null);
-        fetchBlob()
-          .then((blob) => {
-            setMimeType(blob.type);
-            createdUrl = URL.createObjectURL(blob);
-            setObjectUrl(createdUrl);
-          })
-          .catch((err) => {
-            console.error('Failed to load file blob:', err);
-            setError('Failed to load document content. Please try again.');
-          })
-          .finally(() => {
-            setLoading(false);
-          });
-      }
+    if (externalUrl) {
+      setUrl(externalUrl);
+      setState('ready');
+    } else if (fetchRef.current) {
+      setState('loading');
+      fetchRef
+        .current()
+        .then((blob) => {
+          if (cancelled) return;
+          created = URL.createObjectURL(blob);
+          setMime(blob.type);
+          setUrl(created);
+          setState('ready');
+        })
+        .catch((err) => {
+          if (cancelled) return;
+          console.error('Failed to load file:', err);
+          setState('failed');
+        });
     }
 
     return () => {
-      if (createdUrl) {
-        URL.revokeObjectURL(createdUrl);
-      }
+      cancelled = true;
+      if (created) URL.revokeObjectURL(created);
+      setUrl(null);
+      setMime('');
     };
-  }, [isOpen, externalBlobUrl, fetchBlob]);
+  }, [isOpen, externalUrl]);
 
-  const handleDownload = () => {
-    if (!objectUrl) return;
+  const download = () => {
+    if (!url) return;
+    const ext = extensionFor(mime);
     const link = document.createElement('a');
-    link.href = objectUrl;
-    const ext = mimeType.includes('png')
-      ? '.png'
-      : mimeType.includes('jpeg') || mimeType.includes('jpg')
-      ? '.jpg'
-      : mimeType.includes('pdf')
-      ? '.pdf'
-      : '';
-    link.setAttribute('download', `${fileName}${ext}`);
+    link.href = url;
+    link.setAttribute('download', fileName.toLowerCase().endsWith(ext) ? fileName : `${fileName}${ext}`);
     document.body.appendChild(link);
     link.click();
     link.remove();
   };
 
-  const isImage = mimeType.startsWith('image/') || externalBlobUrl?.match(/\.(jpg|jpeg|png|webp|gif)/i);
-  const isPdf = mimeType.includes('pdf') || externalBlobUrl?.match(/\.pdf/i);
+  const isImage = mime.startsWith('image/') || /\.(jpe?g|png|webp|gif)/i.test(externalUrl ?? '');
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth="6xl">
-      <div className="space-y-4">
-        {/* Top Controls Bar */}
-        <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80">
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">
-            <FileText className="w-4 h-4 text-indigo-500 shrink-0" />
-            <span className="truncate">{fileName}</span>
-          </div>
-
-          {objectUrl && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleDownload}
-              leftIcon={<Download className="w-4 h-4 text-indigo-500" />}
-            >
-              Download Document
-            </Button>
-          )}
-        </div>
-
-        {/* Content Preview Container */}
-        <div className="min-h-[50vh] max-h-[75vh] flex items-center justify-center bg-slate-100 dark:bg-slate-950 rounded-2xl border border-slate-200 dark:border-slate-800 p-2 overflow-hidden relative">
-          {loading && (
-            <div className="flex flex-col items-center gap-3 text-slate-400 text-xs py-16">
-              <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
-              <span>Loading document viewer...</span>
-            </div>
-          )}
-
-          {error && (
-            <div className="flex flex-col items-center gap-2 text-rose-500 text-xs py-16 text-center">
-              <AlertCircle className="w-8 h-8 text-rose-500" />
-              <span>{error}</span>
-            </div>
-          )}
-
-          {!loading && !error && objectUrl && (
-            <>
-              {isImage ? (
-                <div className="w-full h-full flex items-center justify-center p-4">
-                  <img
-                    src={objectUrl}
-                    alt={fileName}
-                    className="max-h-[70vh] max-w-full object-contain rounded-xl shadow-lg border border-slate-200 dark:border-slate-800"
-                  />
-                </div>
-              ) : isPdf ? (
-                <iframe
-                  src={objectUrl}
-                  title={fileName}
-                  className="w-full h-[72vh] rounded-xl border-0 bg-white"
-                />
-              ) : (
-                <iframe
-                  src={objectUrl}
-                  title={fileName}
-                  className="w-full h-[72vh] rounded-xl border-0 bg-white"
-                />
-              )}
-            </>
-          )}
-        </div>
+    <Dialog
+      isOpen={isOpen}
+      onClose={onClose}
+      size="xl"
+      title={title ?? t('viewer.title')}
+      subtitle={<bdi className="break-all">{fileName}</bdi>}
+      footer={
+        <>
+          <Button variant="quiet" onClick={onClose}>
+            {t('common.close')}
+          </Button>
+          <Button onClick={download} disabled={state !== 'ready'} icon={<Download />}>
+            {t('viewer.download')}
+          </Button>
+        </>
+      }
+    >
+      <div className="grid h-[min(58dvh,88dvh-12.5rem)] min-h-48 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden rounded-xl bg-haze">
+        {state === 'loading' && <p className="text-sm text-ink-soft">{t('viewer.loading')}</p>}
+        {state === 'failed' && (
+          <p role="alert" className="max-w-sm px-6 text-center text-sm">
+            {t('viewer.failed')}
+          </p>
+        )}
+        {state === 'ready' &&
+          url &&
+          (isImage ? (
+            <img src={url} alt={fileName} className="max-h-full max-w-full object-contain p-3" />
+          ) : (
+            <iframe src={url} title={fileName} className="size-full border-0 bg-white" />
+          ))}
       </div>
-    </Modal>
+    </Dialog>
   );
 };

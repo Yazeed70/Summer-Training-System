@@ -4,21 +4,21 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { User, Lock, UserCheck } from 'lucide-react';
 import { authService } from '../../api/authService';
 import { useAuthStore } from '../../store/useAuthStore';
-import { Input } from '../../components/ui/Input';
-import { Button } from '../../components/ui/Button';
+import { getErrorMessage } from '../../utils/errorUtils';
+import { AuthHeading } from '../../layouts/AuthLayout';
+import { Button, Input, Notice } from '../../components/ui';
 
 const registerSchema = z
   .object({
-    name: z.string().min(2, 'Name must be at least 2 characters'),
-    username: z.string().min(3, 'Username must be at least 3 characters'),
-    password: z.string().min(6, 'Password must be at least 6 characters'),
-    confirmPassword: z.string().min(1, 'Confirm Password is required'),
+    name: z.string().min(2, 'auth.errNameShort'),
+    username: z.string().min(3, 'auth.errUsernameShort'),
+    password: z.string().min(6, 'auth.errPasswordShort'),
+    confirmPassword: z.string().min(1, 'auth.errConfirm'),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: 'Passwords do not match',
+    message: 'auth.errMismatch',
     path: ['confirmPassword'],
   });
 
@@ -29,16 +29,16 @@ export const RegisterPage: React.FC = () => {
   const navigate = useNavigate();
   const setToken = useAuthStore((state) => state.setToken);
   const [loading, setLoading] = useState(false);
+  const [failure, setFailure] = useState('');
 
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<RegisterFormValues>({
-    resolver: zodResolver(registerSchema),
-  });
+  } = useForm<RegisterFormValues>({ resolver: zodResolver(registerSchema) });
 
   const onSubmit = async (values: RegisterFormValues) => {
+    setFailure('');
     try {
       setLoading(true);
       const res = await authService.register({
@@ -47,84 +47,72 @@ export const RegisterPage: React.FC = () => {
         password: values.password,
         confirmPassword: values.confirmPassword,
       });
-
       if (res?.token) {
         setToken(res.token);
         navigate('/');
       }
     } catch (err) {
-      console.error(err);
+      setFailure(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
-      <div className="space-y-2">
-        <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-          {t('auth.registerTitle')}
-        </h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          {t('auth.registerSubtitle')}
-        </p>
-      </div>
+  const text = (key?: string) => (key ? t(key) : undefined);
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+  return (
+    <>
+      <AuthHeading title={t('auth.createAccount')} lead={t('auth.createLead')} />
+
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-7 grid gap-5">
+        {failure && (
+          <div role="alert">
+            <Notice tone="stop">{failure}</Notice>
+          </div>
+        )}
         <Input
-          label={t('auth.fullName', 'Full Name')}
-          placeholder={t('auth.fullNamePlaceholder', 'e.g. John Doe')}
-          leftIcon={<User className="w-4 h-4" />}
-          error={errors.name?.message}
+          label={t('auth.fullName')}
+          hint={t('auth.fullNameHint')}
+          autoComplete="name"
+          dir="auto"
+          error={text(errors.name?.message)}
           {...register('name')}
         />
-
         <Input
-          label={t('auth.username', 'Username')}
-          placeholder={t('auth.usernamePlaceholder', 'e.g. jdoe or student_user')}
-          leftIcon={<User className="w-4 h-4" />}
-          error={errors.username?.message}
+          label={t('auth.username')}
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          dir="auto"
+          error={text(errors.username?.message)}
           {...register('username')}
         />
-
         <Input
-          label={t('auth.password', 'Password')}
+          label={t('auth.password')}
           type="password"
-          placeholder="••••••••"
-          leftIcon={<Lock className="w-4 h-4" />}
-          error={errors.password?.message}
+          hint={t('auth.passwordHint')}
+          autoComplete="new-password"
+          error={text(errors.password?.message)}
           {...register('password')}
         />
-
         <Input
-          label={t('auth.confirmPassword', 'Confirm Password')}
+          label={t('auth.confirmPassword')}
           type="password"
-          placeholder="••••••••"
-          leftIcon={<Lock className="w-4 h-4" />}
-          error={errors.confirmPassword?.message}
+          autoComplete="new-password"
+          error={text(errors.confirmPassword?.message)}
           {...register('confirmPassword')}
         />
-
-        <Button
-          type="submit"
-          variant="primary"
-          size="lg"
-          className="w-full shadow-lg shadow-indigo-600/20"
-          isLoading={loading}
-          leftIcon={<UserCheck className="w-5 h-5" />}
-        >
-          {t('common.register')}
+        <Button type="submit" size="lg" isLoading={loading} className="mt-1 w-full">
+          {t('auth.createAccount')}
         </Button>
       </form>
 
-      <div className="text-center pt-2 border-t border-slate-100 dark:border-slate-800">
-        <Link
-          to="/login"
-          className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 hover:underline transition-colors"
-        >
-          {t('auth.alreadyHaveAccount')}
+      <p className="mt-7 text-ink-soft">
+        {t('auth.haveAccount')}{' '}
+        <Link to="/login" className="font-medium text-ink underline decoration-field underline-offset-4 hover:decoration-ink">
+          {t('common.login')}
         </Link>
-      </div>
-    </div>
+      </p>
+    </>
   );
 };

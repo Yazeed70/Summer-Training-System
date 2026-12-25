@@ -4,15 +4,16 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { User, Lock, LogIn, GraduationCap } from 'lucide-react';
 import { authService } from '../../api/authService';
 import { useAuthStore } from '../../store/useAuthStore';
-import { Input } from '../../components/ui/Input';
-import { Button } from '../../components/ui/Button';
+import { formatApiError } from '../../utils/errorUtils';
+import { AuthHeading } from '../../layouts/AuthLayout';
+import { Button, Input, Notice } from '../../components/ui';
 
+// Messages are locale keys, so they follow the language while the form is open.
 const loginSchema = z.object({
-  username: z.string().min(1, 'Username is required'),
-  password: z.string().min(1, 'Password is required'),
+  username: z.string().min(1, 'auth.errUsername'),
+  password: z.string().min(1, 'auth.errPassword'),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
@@ -22,86 +23,72 @@ export const LoginPage: React.FC = () => {
   const navigate = useNavigate();
   const setToken = useAuthStore((state) => state.setToken);
   const [loading, setLoading] = useState(false);
+  const [failure, setFailure] = useState('');
 
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<LoginFormValues>({
-    resolver: zodResolver(loginSchema),
-  });
+  } = useForm<LoginFormValues>({ resolver: zodResolver(loginSchema) });
 
   const onSubmit = async (values: LoginFormValues) => {
+    setFailure('');
     try {
       setLoading(true);
-      const res = await authService.login({
-        username: values.username,
-        password: values.password,
-      });
+      const res = await authService.login({ username: values.username, password: values.password });
       if (res?.token) {
         setToken(res.token);
         navigate('/');
       }
     } catch (err) {
-      console.error(err);
+      const { errorCode, message } = formatApiError(err);
+      // The server answers a wrong password with "user not found".
+      const wrong = errorCode === 'USER_NOT_FOUND' || errorCode === 'INVALID_CREDENTIALS';
+      setFailure(wrong ? t('auth.wrongCredentials') : message);
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div className="space-y-6 animate-in fade-in zoom-in-95 duration-300">
-      <div className="space-y-2">
-        <div className="inline-flex p-3 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 rounded-2xl mb-2">
-          <GraduationCap className="w-8 h-8" />
-        </div>
-        <h2 className="text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-          {t('auth.loginTitle')}
-        </h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
-          {t('auth.loginSubtitle')}
-        </p>
-      </div>
+  const text = (key?: string) => (key ? t(key) : undefined);
 
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+  return (
+    <>
+      <AuthHeading title={t('auth.signIn')} lead={t('auth.signInLead')} />
+
+      <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-7 grid gap-5">
+        {failure && (
+          <div role="alert">
+            <Notice tone="stop">{failure}</Notice>
+          </div>
+        )}
         <Input
-          label={t('auth.username', 'Username')}
-          type="text"
-          placeholder={t('auth.usernamePlaceholder', 'e.g. jdoe or student_user')}
-          leftIcon={<User className="w-4 h-4" />}
-          error={errors.username?.message}
+          label={t('auth.username')}
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          dir="auto"
+          error={text(errors.username?.message)}
           {...register('username')}
         />
-
         <Input
-          label={t('auth.password', 'Password')}
+          label={t('auth.password')}
           type="password"
-          placeholder="••••••••"
-          leftIcon={<Lock className="w-4 h-4" />}
-          error={errors.password?.message}
+          autoComplete="current-password"
+          error={text(errors.password?.message)}
           {...register('password')}
         />
-
-        <Button
-          type="submit"
-          variant="primary"
-          size="lg"
-          className="w-full shadow-lg shadow-indigo-600/20"
-          isLoading={loading}
-          leftIcon={<LogIn className="w-5 h-5" />}
-        >
+        <Button type="submit" size="lg" isLoading={loading} className="mt-1 w-full">
           {t('common.login')}
         </Button>
       </form>
 
-      <div className="text-center pt-2 border-t border-slate-100 dark:border-slate-800">
-        <Link
-          to="/register"
-          className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 hover:underline transition-colors"
-        >
-          {t('auth.dontHaveAccount')}
+      <p className="mt-7 text-ink-soft">
+        {t('auth.newHere')}{' '}
+        <Link to="/register" className="font-medium text-ink underline decoration-field underline-offset-4 hover:decoration-ink">
+          {t('auth.createAccount')}
         </Link>
-      </div>
-    </div>
+      </p>
+    </>
   );
 };

@@ -1,61 +1,94 @@
-import React, { ButtonHTMLAttributes } from 'react';
+import React, { ButtonHTMLAttributes, forwardRef } from 'react';
 import { Loader2 } from 'lucide-react';
-import { clsx } from 'clsx';
-import { twMerge } from 'tailwind-merge';
+import { cn } from '../../lib/cn';
+
+type Variant = 'primary' | 'outline' | 'quiet' | 'danger' | 'dangerQuiet';
+type Size = 'sm' | 'md' | 'lg';
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'success' | 'danger' | 'outline' | 'ghost';
-  size?: 'sm' | 'md' | 'lg';
+  variant?: Variant;
+  size?: Size;
   isLoading?: boolean;
-  leftIcon?: React.ReactNode;
-  rightIcon?: React.ReactNode;
+  icon?: React.ReactNode;
 }
 
-export const Button: React.FC<ButtonProps> = ({
-  children,
-  className,
-  variant = 'primary',
-  size = 'md',
-  isLoading = false,
-  leftIcon,
-  rightIcon,
-  disabled,
-  type = 'button',
-  ...props
-}) => {
-  const baseStyles = 'inline-flex items-center justify-center font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm';
+const variants: Record<Variant, string> = {
+  primary: 'bg-action text-action-ink hover:bg-action-hover',
+  outline: 'bg-canvas text-ink ring-1 ring-inset ring-field hover:bg-haze-deep',
+  quiet: 'text-ink hover:bg-haze-deep',
+  danger: 'bg-stop text-stop-fill-ink hover:brightness-90',
+  dangerQuiet: 'text-stop-ink hover:bg-stop-soft',
+};
 
-  const variants = {
-    primary: 'bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 text-white focus:ring-indigo-500 shadow-indigo-500/20',
-    secondary: 'bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-slate-100 hover:bg-slate-300 dark:hover:bg-slate-700 focus:ring-slate-400',
-    success: 'bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white focus:ring-emerald-500 shadow-emerald-500/20',
-    danger: 'bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white focus:ring-rose-500 shadow-rose-500/20',
-    outline: 'border border-slate-300 dark:border-slate-700 bg-transparent text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 focus:ring-indigo-500',
-    ghost: 'bg-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus:ring-indigo-500 shadow-none',
-  };
+const sizes: Record<Size, string> = {
+  sm: 'h-9 rounded-[10px] px-3.5 text-sm gap-1.5',
+  md: 'h-11 rounded-xl px-5 text-sm gap-2',
+  lg: 'h-12 rounded-xl px-6 text-base gap-2',
+};
 
-  const sizes = {
-    sm: 'px-3 py-1.5 text-xs gap-1.5',
-    md: 'px-4 py-2 text-sm gap-2',
-    lg: 'px-6 py-3 text-base gap-2.5',
-  };
+export const buttonClass = (variant: Variant = 'primary', size: Size = 'md', className?: string) =>
+  cn(
+    'relative inline-flex shrink-0 items-center justify-center whitespace-nowrap font-semibold transition-colors duration-150',
+    'disabled:cursor-not-allowed disabled:opacity-50',
+    variants[variant],
+    sizes[size],
+    className,
+  );
 
-  return (
+export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ children, className, variant, size, isLoading = false, icon, disabled, type = 'button', ...props }, ref) => (
     <button
+      ref={ref}
       type={type}
       disabled={disabled || isLoading}
-      className={twMerge(clsx(baseStyles, variants[variant], sizes[size], className))}
+      aria-busy={isLoading || undefined}
+      className={buttonClass(variant, size, className)}
       {...props}
     >
-      {isLoading ? (
-        <Loader2 className="w-4 h-4 animate-spin" />
-      ) : (
-        <>
-          {leftIcon && <span className="inline-flex shrink-0">{leftIcon}</span>}
-          <span>{children}</span>
-          {rightIcon && <span className="inline-flex shrink-0">{rightIcon}</span>}
-        </>
+      {isLoading && <Loader2 className="absolute size-5 animate-spin" aria-hidden />}
+      {icon && (
+        <span className={cn('inline-flex shrink-0 [&_svg]:size-[1.125em]', isLoading && 'opacity-0')} aria-hidden>
+          {icon}
+        </span>
       )}
+      <span className={cn(isLoading && 'opacity-0')}>{children}</span>
     </button>
-  );
-};
+  ),
+);
+Button.displayName = 'Button';
+
+export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /** Read aloud and shown as a tooltip. */
+  label: string;
+  tone?: 'ink' | 'danger';
+}
+
+export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
+  ({ label, tone = 'ink', className, children, type = 'button', ...props }, ref) => (
+    <button
+      ref={ref}
+      type={type}
+      aria-label={label}
+      title={label}
+      className={cn(
+        'inline-grid size-10 shrink-0 place-items-center rounded-xl transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-35 [&_svg]:size-5',
+        tone === 'ink' && 'text-ink-soft hover:bg-haze-deep hover:text-ink',
+        tone === 'danger' && 'text-ink-soft hover:bg-stop-soft hover:text-stop-ink',
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </button>
+  ),
+);
+IconButton.displayName = 'IconButton';
+
+/** A name in the text that opens its record. */
+export const TextButton: React.FC<ButtonHTMLAttributes<HTMLButtonElement>> = ({ className, type = 'button', ...props }) => (
+  <button
+    type={type}
+    className={cn('text-start underline decoration-field underline-offset-4 transition-colors duration-150 hover:decoration-ink', className)}
+    {...props}
+  />
+);
