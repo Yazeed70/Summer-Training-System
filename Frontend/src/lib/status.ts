@@ -130,3 +130,14 @@ export const roleKey = (value: unknown): RoleKey => {
       return 'basicUser';
   }
 };
+
+const parties = {
+  student: 'student',
+  collegeRep: 'college',
+  companyRep: 'company',
+  superAdmin: 'ink',
+  basicUser: 'none',
+} as const satisfies Record<RoleKey, string>;
+
+/** Whose side a role is on, by the name of that party's line. */
+export const partyOf = (role: unknown) => parties[roleKey(role)];

@@ -25,7 +25,7 @@ export const CompanyTemplatesPage: React.FC = () => {
       owner="company"
       load={reportsService.getCompanyTemplates}
       ready={accredited !== null}
-      blocked={accredited === false && <Notice title={t('organisation.company.pending')}>{t('organisation.company.pendingBody')}</Notice>}
+      blocked={accredited === false && <Notice tone="company" title={t('organisation.company.pending')}>{t('organisation.company.pendingBody')}</Notice>}
     />
   );
 };

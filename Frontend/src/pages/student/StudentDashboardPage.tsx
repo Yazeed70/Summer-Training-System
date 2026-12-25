@@ -11,6 +11,7 @@ import { useLoad } from '../../hooks/useLoad';
 import { requestState, trainingState } from '../../lib/status';
 import { daysUntil, formatDate, formatDateRange, isolate } from '../../lib/format';
 import {
+  Avatar,
   Button,
   Column,
   EmptyState,
@@ -20,6 +21,7 @@ import {
   RequestStatus,
   RowTitle,
   Section,
+  Sign,
   Skeleton,
   Table,
 } from '../../components/ui';
@@ -89,7 +91,7 @@ export const StudentDashboardPage: React.FC = () => {
     {
       header: t('student.requests.company'),
       role: 'lead',
-      cell: (r) => <RowTitle title={r.companyName || t('student.requests.noCompany')} onOpen={() => opened.open(r)} />,
+      cell: (r) => <RowTitle mark={<Avatar place name={r.companyName} line="company" />} title={r.companyName || t('student.requests.noCompany')} onOpen={() => opened.open(r)} />,
     },
     { header: t('student.requests.dates'), cell: (r) => formatDateRange(r.startDate, r.endDate) || t('common.notGiven') },
     { header: t('student.requests.sent'), cell: (r) => formatDate(r.createdAt, t('common.notGiven')) },
@@ -111,8 +113,8 @@ export const StudentDashboardPage: React.FC = () => {
   if (failed) return <LoadFailed onRetry={reload} busy={refreshing} />;
 
   return (
-    <div className="space-y-14">
-      <div>
+    <div className="space-y-6">
+      <Sign>
         {loading ? (
           <div aria-busy="true">
             <PageHeader title={t('nav.myTraining')} />
@@ -148,9 +150,10 @@ export const StudentDashboardPage: React.FC = () => {
             />
           )}
         </div>
-      </div>
+      </Sign>
 
       <Section
+        flush
         title={t('student.requests.title')}
         actions={
           requests.length > 0 && (

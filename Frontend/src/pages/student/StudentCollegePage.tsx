@@ -7,6 +7,7 @@ import { useLoad } from '../../hooks/useLoad';
 import { formatDate, matches } from '../../lib/format';
 import {
   Aside,
+  Avatar,
   Button,
   buttonClass,
   DocumentRow,
@@ -48,7 +49,7 @@ export const StudentCollegePage: React.FC = () => {
 
   if (failed) {
     return (
-      <div className="space-y-8">
+      <div className="space-y-6">
         <PageHeader title={t('nav.myCollege')} />
         <LoadFailed onRetry={reload} busy={refreshing} />
       </div>
@@ -56,37 +57,50 @@ export const StudentCollegePage: React.FC = () => {
   }
 
   return (
-    <div className="space-y-14">
+    <div className="space-y-6">
       <PageHeader title={profile?.collegeName || t('nav.myCollege')} tabTitle={t('nav.myCollege')} lead={t('student.college.lead')} />
 
-      <div className="grid items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <Section
-          title={t('student.college.documents')}
-          actions={documents.length > 3 && <SearchField value={query} onChange={setQuery} placeholder={t('student.college.search')} />}
-        >
-          {loading ? (
-            <SkeletonRows />
-          ) : documents.length === 0 ? (
-            <EmptyState className="pt-4" title={t('student.college.noDocuments')} body={t('student.college.noDocumentsBody')} />
-          ) : shown.length === 0 ? (
-            <NoMatches onClear={() => setQuery('')} />
-          ) : (
-            <ul className="divide-y divide-rule border-y border-rule">
-              {shown.map((doc) => (
-                <DocumentRow
-                  key={doc.id}
-                  title={doc.title}
-                  meta={doc.uploadedAt && t('student.college.added', { date: formatDate(doc.uploadedAt) })}
-                  actions={
-                    <Button variant="outline" size="sm" onClick={() => setViewing(doc)}>
-                      {t('student.college.view')}
-                    </Button>
-                  }
-                />
-              ))}
-            </ul>
-          )}
-        </Section>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="space-y-6">
+          <Section
+            flush
+            title={t('student.college.documents')}
+            actions={documents.length > 3 && <SearchField value={query} onChange={setQuery} placeholder={t('student.college.search')} />}
+          >
+            {loading ? (
+              <SkeletonRows className="px-(--pad)" />
+            ) : documents.length === 0 ? (
+              <EmptyState className="pt-4" title={t('student.college.noDocuments')} body={t('student.college.noDocumentsBody')} />
+            ) : shown.length === 0 ? (
+              <NoMatches className="pt-4" onClear={() => setQuery('')} />
+            ) : (
+              <ul className="divide-y divide-rule border-t border-rule">
+                {shown.map((doc) => (
+                  <DocumentRow
+                    key={doc.id}
+                    title={doc.title}
+                    meta={doc.uploadedAt && t('student.college.added', { date: formatDate(doc.uploadedAt) })}
+                    actions={
+                      <Button variant="outline" size="sm" onClick={() => setViewing(doc)}>
+                        {t('student.college.view')}
+                      </Button>
+                    }
+                  />
+                ))}
+              </ul>
+            )}
+          </Section>
+
+          <Section title={t('student.college.howTitle')}>
+            <Steps
+              line="student"
+              items={(['letter', 'approval', 'reports', 'help'] as const).map((step) => ({
+                title: t(`student.college.how.${step}.title`),
+                body: t(`student.college.how.${step}.body`),
+              }))}
+            />
+          </Section>
+        </div>
 
         <Aside title={t('student.college.contacts')}>
           {loading ? (
@@ -97,22 +111,27 @@ export const StudentCollegePage: React.FC = () => {
             <ul className="space-y-5">
               {advisors.map((advisor, index) => (
                 <li key={advisor.email || index}>
-                  <p className="font-medium">
-                    <bdi>{advisor.name}</bdi>
-                  </p>
-                  <p className="text-sm text-ink-soft">
-                    <bdi>{advisor.jobTitle || t('student.college.coordinator')}</bdi>
-                  </p>
+                  <div className="flex items-center gap-3">
+                    <Avatar name={advisor.name} line="college" />
+                    <div className="min-w-0">
+                      <p className="font-medium">
+                        <bdi>{advisor.name}</bdi>
+                      </p>
+                      <p className="text-sm text-ink-soft">
+                        <bdi>{advisor.jobTitle || t('student.college.coordinator')}</bdi>
+                      </p>
+                    </div>
+                  </div>
                   {(advisor.email || advisor.phoneNumber) && (
-                    <div className="mt-2.5 flex flex-wrap gap-2">
+                    <div className="mt-3 flex flex-wrap gap-2">
                       {advisor.email && (
-                        <a href={`mailto:${advisor.email}`} className={buttonClass('outline', 'sm', 'bg-canvas')} title={advisor.email}>
+                        <a href={`mailto:${advisor.email}`} className={buttonClass('outline', 'sm')} title={advisor.email}>
                           <Mail className="size-4" aria-hidden />
                           {t('student.college.email')}
                         </a>
                       )}
                       {advisor.phoneNumber && (
-                        <a href={`tel:${advisor.phoneNumber}`} className={buttonClass('outline', 'sm', 'bg-canvas')} title={advisor.phoneNumber}>
+                        <a href={`tel:${advisor.phoneNumber}`} className={buttonClass('outline', 'sm')} title={advisor.phoneNumber}>
                           <Phone className="size-4" aria-hidden />
                           {t('student.college.call')}
                         </a>
@@ -125,16 +144,6 @@ export const StudentCollegePage: React.FC = () => {
           )}
         </Aside>
       </div>
-
-      <Section title={t('student.college.howTitle')} className="max-w-3xl">
-        <Steps
-          line="student"
-          items={(['letter', 'approval', 'reports', 'help'] as const).map((step) => ({
-            title: t(`student.college.how.${step}.title`),
-            body: t(`student.college.how.${step}.body`),
-          }))}
-        />
-      </Section>
 
       <FileViewerModal
         isOpen={viewing !== null}

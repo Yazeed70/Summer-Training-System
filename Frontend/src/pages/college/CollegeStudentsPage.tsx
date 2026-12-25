@@ -8,6 +8,7 @@ import { useLoad } from '../../hooks/useLoad';
 import { trainingState } from '../../lib/status';
 import { isAccountId, isolate, matches } from '../../lib/format';
 import {
+  Avatar,
   Button,
   Column,
   ConfirmModal,
@@ -151,7 +152,7 @@ export const CollegeStudentsPage: React.FC = () => {
     {
       header: t('college.students.student'),
       role: 'lead',
-      cell: (s) => <RowTitle title={s.studentName} onOpen={() => openProfile(s)} />,
+      cell: (s) => <RowTitle mark={<Avatar name={s.studentName} line="student" />} title={s.studentName} onOpen={() => openProfile(s)} />,
     },
     {
       header: t('college.students.company'),
@@ -196,7 +197,7 @@ export const CollegeStudentsPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-9">
+    <div className="space-y-6">
       <PageHeader
         title={t('nav.students')}
         lead={loading || failed || students.length === 0 ? undefined : t('college.students.lead', { count: count('active') })}
@@ -211,8 +212,8 @@ export const CollegeStudentsPage: React.FC = () => {
       {failed ? (
         <LoadFailed onRetry={reload} busy={refreshing} />
       ) : (
-        <div>
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="panel">
+          <div className="panel__bar">
             <FilterTabs
               label={t('college.students.filter')}
               value={filter}

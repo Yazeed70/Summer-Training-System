@@ -89,22 +89,25 @@ export const RouteMap: React.FC<{ className?: string }> = ({ className }) => {
 
   const station = (point: Point, labelKey: string, delay: number, dx: number, dy: number, under = false) => (
     <p
-      className={cn('route-map__fade absolute w-max -translate-y-1/2 leading-snug text-header-ink', under && 'text-end')}
+      className={cn('route-map__fade absolute w-max -translate-y-1/2 leading-snug text-ink', under && 'text-end')}
       style={wait(delay, { [under ? 'insetInlineEnd' : 'insetInlineStart']: under ? w - point[0] + dx : point[0] + dx, top: point[1] + dy })}
     >
       <span className="block font-display text-lg font-semibold">{t(labelKey)}</span>
       {scale > 0.68 && (
-        <bdi lang={otherLang} className="text-sm text-header-soft">
+        <bdi lang={otherLang} className="text-sm text-ink-soft">
           {other(labelKey)}
         </bdi>
       )}
     </p>
   );
 
-  const lineName = (labelKey: string, color: string, point: Point, delay: number) => (
+  const lineName = (labelKey: string, color: string, point: Point, delay: number, centred = false) => (
     <span
-      className="route-map__fade absolute -translate-y-1/2 rounded-full px-3 py-0.5 text-sm font-semibold text-[#0b2224] ring-4 ring-header"
-      style={wait(delay, { background: color, insetInlineStart: point[0], top: point[1] })}
+      className={cn(
+        'route-map__fade absolute -translate-y-1/2 rounded-full border-[5px] bg-canvas px-3 py-0.5 text-sm font-semibold text-ink',
+        centred && '-translate-x-1/2 rtl:translate-x-1/2',
+      )}
+      style={wait(delay, { borderColor: color, insetInlineStart: point[0], top: point[1] })}
     >
       {t(labelKey)}
     </span>
@@ -115,16 +118,16 @@ export const RouteMap: React.FC<{ className?: string }> = ({ className }) => {
       {w > 0 && (
         <>
           <svg width={w} height={h} className="absolute inset-0 rtl:-scale-x-100">
-            <path className="route-map__line" d={college} pathLength={1} stroke="#37c799" style={wait(0.1, { '--dur': '1.5s' } as React.CSSProperties)} />
-            <path className="route-map__line" d={company} pathLength={1} stroke="#66b1f1" style={wait(0, { '--dur': '1.4s' } as React.CSSProperties)} />
-            <path className="route-map__line" d={student} pathLength={1} stroke="#ffbd43" style={wait(0, { '--dur': '1.4s' } as React.CSSProperties)} />
+            <path className="route-map__line" d={college} pathLength={1} stroke="var(--college)" style={wait(0.1, { '--dur': '1.5s' } as React.CSSProperties)} />
+            <path className="route-map__line" d={company} pathLength={1} stroke="var(--company)" style={wait(0, { '--dur': '1.4s' } as React.CSSProperties)} />
+            <path className="route-map__line" d={student} pathLength={1} stroke="var(--student)" style={wait(0, { '--dur': '1.4s' } as React.CSSProperties)} />
 
             {weeks.map(([x, y], i) => (
               <path
                 key={i}
                 className="route-map__fade"
                 d={`M${x - DIAGONAL} ${y + DIAGONAL}L${x + DIAGONAL} ${y - DIAGONAL}`}
-                stroke="#fff"
+                stroke="var(--canvas)"
                 strokeWidth={7}
                 strokeLinecap="round"
                 style={wait(0.8 + i * 0.06)}
@@ -134,12 +137,11 @@ export const RouteMap: React.FC<{ className?: string }> = ({ className }) => {
             {[letter, approval, final].map(([x, y], i) => (
               <circle
                 key={i}
-                className="route-map__fade"
                 cx={x}
                 cy={y}
                 r={17}
-                fill="#fff"
-                stroke="var(--header)"
+                fill="var(--canvas)"
+                className="route-map__fade stroke-ink"
                 strokeWidth={6}
                 style={wait([0.4, 0.65, 1.35][i])}
               />
@@ -149,7 +151,7 @@ export const RouteMap: React.FC<{ className?: string }> = ({ className }) => {
           {weeks.map(([x, y], i) => (
             <span
               key={i}
-              className="route-map__fade absolute -translate-y-1/2 font-display text-sm font-semibold text-header-soft"
+              className="route-map__fade absolute -translate-y-1/2 font-display text-sm font-semibold text-ink-soft"
               style={wait(0.8 + i * 0.06, { insetInlineStart: x - 33, top: y + 17 })}
             >
               {i + 1}
@@ -161,9 +163,9 @@ export const RouteMap: React.FC<{ className?: string }> = ({ className }) => {
           {station(weeks[3], 'map.weeks', 1, 44, -8)}
           {narrow ? station(final, 'map.final', 1.4, -16, 50, true) : station(final, 'map.final', 1.4, 32, 0)}
 
-          {lineName('map.student', '#ffbd43', [40, ENTRY_Y], 0.2)}
-          {lineName('map.company', '#66b1f1', [companyX - 40, 116], 0.3)}
-          {lineName('map.college', '#37c799', [w - 130, approval[1]], 0.3)}
+          {lineName('map.student', 'var(--student)', [40, ENTRY_Y], 0.2)}
+          {lineName('map.company', 'var(--company)', [companyX, 116], 0.3, true)}
+          {lineName('map.college', 'var(--college)', [w - 130, approval[1]], 0.3)}
         </>
       )}
     </div>

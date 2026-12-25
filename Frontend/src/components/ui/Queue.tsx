@@ -32,10 +32,12 @@ interface QueueProps {
 export const Queue: React.FC<QueueProps> = ({ title, line, items, loading, action, to, empty, limit = 3 }) => {
   const { t } = useTranslation();
   return (
-    <section className="min-w-0">
-      <h2 className="flex items-baseline gap-2.5 font-display text-xl font-semibold">
+    <section className="panel min-w-0 p-(--pad)">
+      <h2 className="flex items-center gap-2.5 font-display text-xl font-semibold">
         {title}
-        {!loading && items.length > 0 && <span className="text-ink-soft">{items.length}</span>}
+        {!loading && items.length > 0 && (
+          <span className="grid h-7 min-w-7 place-items-center rounded-full bg-action px-2 pt-0.5 text-sm leading-none text-action-ink">{items.length}</span>
+        )}
       </h2>
       {loading ? (
         <SkeletonRows rows={2} className="mt-2" />

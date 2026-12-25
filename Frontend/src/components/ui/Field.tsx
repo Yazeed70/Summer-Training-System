@@ -209,7 +209,7 @@ export const Choices: React.FC<ChoicesProps> = ({ label, hint, error, options, v
             className={cn(
               'flex min-h-11 cursor-pointer items-center gap-3 rounded-[10px] px-3.5 py-2 ring-[1.5px] ring-inset transition-shadow',
               inline && 'min-w-28',
-              option.value === value ? 'bg-haze ring-2 ring-ink' : bad ? 'ring-stop' : 'ring-field hover:ring-ink',
+              option.value === value ? 'bg-action-soft ring-2 ring-action' : bad ? 'ring-stop' : 'ring-field hover:ring-ink',
               'has-[input:focus-visible]:ring-[3px] has-[input:focus-visible]:ring-focus',
             )}
           >

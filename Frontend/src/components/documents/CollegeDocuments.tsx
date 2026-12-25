@@ -136,6 +136,7 @@ export const CollegeDocuments: React.FC<CollegeDocumentsProps> = ({ documents, l
 
   return (
     <Section
+      flush
       id="documents"
       title={t('college.documents.title')}
       hint={t('college.documents.hint')}
@@ -151,13 +152,13 @@ export const CollegeDocuments: React.FC<CollegeDocumentsProps> = ({ documents, l
       }
     >
       {loading ? (
-        <SkeletonRows />
+        <SkeletonRows className="px-(--pad)" />
       ) : documents.length === 0 ? (
-        <EmptyState className="pt-2" title={t('college.documents.empty')} body={t('college.documents.emptyBody')} action={addButton} />
+        <EmptyState className="pt-4" title={t('college.documents.empty')} body={t('college.documents.emptyBody')} action={addButton} />
       ) : shown.length === 0 ? (
-        <NoMatches onClear={() => setQuery('')} />
+        <NoMatches className="pt-4" onClear={() => setQuery('')} />
       ) : (
-        <ul className="divide-y divide-rule border-y border-rule">
+        <ul className="divide-y divide-rule border-t border-rule">
           {shown.map((doc) => (
             <DocumentRow
               key={doc.id}

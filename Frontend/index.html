@@ -4,13 +4,15 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0f3d3e" />
+    <meta name="theme-color" content="#ffffff" />
     <title>Summer Training Portal</title>
     <script>
       // Set the saved theme and direction before the first paint.
       (function (root) {
         var theme = localStorage.getItem('theme');
-        if (theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches) root.classList.add('dark');
+        var dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        root.classList.toggle('dark', dark);
+        root.style.colorScheme = dark ? 'dark' : 'light';
         if (localStorage.getItem('language') === 'ar') { root.lang = 'ar'; root.dir = 'rtl'; }
       })(document.documentElement);
     </script>

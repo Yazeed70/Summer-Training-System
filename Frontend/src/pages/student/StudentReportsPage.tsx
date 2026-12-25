@@ -176,7 +176,7 @@ export const StudentReportsPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-9">
+    <div className="space-y-6">
       <PageHeader
         title={t('nav.reports')}
         lead={
@@ -192,8 +192,8 @@ export const StudentReportsPage: React.FC = () => {
       {failed ? (
         <LoadFailed onRetry={reload} busy={refreshing} />
       ) : (
-        <div>
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="panel">
+          <div className="panel__bar">
             <FilterTabs
               label={t('reports.filter')}
               value={filter}

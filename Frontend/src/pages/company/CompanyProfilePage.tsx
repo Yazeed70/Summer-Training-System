@@ -22,7 +22,7 @@ export const CompanyProfilePage: React.FC = () => {
       refreshing={refreshing}
       reload={reload}
       save={companyService.updateCompanyProfile}
-      notice={profile && !profile.isApproved && <Notice title={t('organisation.company.pending')}>{t('organisation.company.pendingBody')}</Notice>}
+      notice={profile && !profile.isApproved && <Notice tone="company" title={t('organisation.company.pending')}>{t('organisation.company.pendingBody')}</Notice>}
     >
       <Aside>
         <Figures
@@ -30,10 +30,10 @@ export const CompanyProfilePage: React.FC = () => {
           items={[{ label: t('organisation.company.trainees'), value: profile?.totalStudents ?? 0, to: '/company/trainees' }]}
         />
         <div className="mt-6 flex flex-wrap gap-2">
-          <Link to="/company/templates" className={buttonClass('outline', 'sm', 'bg-canvas')}>
+          <Link to="/company/templates" className={buttonClass('outline', 'sm')}>
             {t('nav.templates')}
           </Link>
-          <Link to="/company/evaluations" className={buttonClass('outline', 'sm', 'bg-canvas')}>
+          <Link to="/company/evaluations" className={buttonClass('outline', 'sm')}>
             {t('nav.reports')}
           </Link>
         </div>

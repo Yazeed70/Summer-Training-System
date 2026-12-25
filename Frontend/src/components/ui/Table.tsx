@@ -38,7 +38,7 @@ export function Table<T>({ columns, data, keyExtractor, label, isLoading = false
   }
 
   return (
-    <div className={cn('w-full overflow-x-auto', className)} aria-busy={isLoading || undefined}>
+    <div className={cn('w-full overflow-x-auto rounded-b-[17px]', className)} aria-busy={isLoading || undefined}>
       <table className="records" aria-label={label}>
         <thead>
           <tr>
@@ -87,26 +87,34 @@ export function Table<T>({ columns, data, keyExtractor, label, isLoading = false
   );
 }
 
-/** The name of a record. With onOpen it is the keyboard way into the row. */
-export const RowTitle: React.FC<{ title: React.ReactNode; sub?: React.ReactNode; onOpen?: () => void }> = ({ title, sub, onOpen }) => (
-  <div className="min-w-0">
-    {onOpen ? (
-      <button
-        type="button"
-        onClick={(e) => {
-          e.stopPropagation();
-          onOpen();
-        }}
-        className="text-start text-base font-medium underline decoration-transparent underline-offset-4 transition-colors hover:decoration-field"
-      >
-        <bdi>{title}</bdi>
-      </button>
-    ) : (
-      <p className="text-base font-medium">
-        <bdi>{title}</bdi>
-      </p>
-    )}
-    {sub && <div className="text-sm text-ink-soft">{sub}</div>}
+/** The name of a record, after the initials of whoever it belongs to. With onOpen it is the keyboard way into the row. */
+export const RowTitle: React.FC<{ title: React.ReactNode; sub?: React.ReactNode; mark?: React.ReactNode; onOpen?: () => void }> = ({
+  title,
+  sub,
+  mark,
+  onOpen,
+}) => (
+  <div className="flex items-center gap-3">
+    {mark}
+    <div className="min-w-0">
+      {onOpen ? (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpen();
+          }}
+          className="text-start text-base font-medium underline decoration-transparent underline-offset-4 transition-colors hover:decoration-field"
+        >
+          <bdi>{title}</bdi>
+        </button>
+      ) : (
+        <p className="text-base font-medium">
+          <bdi>{title}</bdi>
+        </p>
+      )}
+      {sub && <div className="text-sm text-ink-soft">{sub}</div>}
+    </div>
   </div>
 );
 

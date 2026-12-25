@@ -54,15 +54,15 @@ export const OrganisationProfile: React.FC<OrganisationProfileProps> = ({
   };
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       <PageHeader title={title} lead={t(`organisation.${kind}.lead`)} onRefresh={reload} />
       {notice}
       {failed ? (
         <LoadFailed onRetry={reload} busy={refreshing} />
       ) : (
-        <div className="grid items-start gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
           {loading ? (
-            <div className="space-y-8" aria-busy="true">
+            <div className="panel space-y-8 p-(--pad)" aria-busy="true">
               {[0, 1, 2].map((i) => (
                 <div key={i}>
                   <Skeleton className="h-4 w-32" />
@@ -71,7 +71,7 @@ export const OrganisationProfile: React.FC<OrganisationProfileProps> = ({
               ))}
             </div>
           ) : (
-            <form ref={form.formRef} onSubmit={submit} noValidate className="max-w-xl">
+            <form ref={form.formRef} onSubmit={submit} noValidate className="panel p-(--pad)">
               <OrganisationFields kind={kind} form={form} />
               <div className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-3">
                 <Button type="submit" isLoading={saving} disabled={!form.dirty}>

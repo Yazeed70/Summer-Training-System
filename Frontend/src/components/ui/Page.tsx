@@ -63,11 +63,13 @@ interface SectionProps {
   className?: string;
   children: React.ReactNode;
   id?: string;
+  /** The content runs to the edges of the panel, as a table does. */
+  flush?: boolean;
 }
 
-export const Section: React.FC<SectionProps> = ({ title, hint, actions, className, children, id }) => (
-  <section id={id} className={className}>
-    <div className="mb-4 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+export const Section: React.FC<SectionProps> = ({ title, hint, actions, className, children, id, flush }) => (
+  <section id={id} className={cn('panel min-w-0', !flush && 'p-(--pad)', className)}>
+    <div className={cn('flex flex-wrap items-center justify-between gap-x-6 gap-y-3', flush ? 'px-(--pad) pt-5 pb-4' : 'mb-5')}>
       <div className="min-w-0">
         <h2 className="font-display text-xl font-semibold">{title}</h2>
         {hint && <p className="mt-1 max-w-[62ch] text-sm text-ink-soft">{hint}</p>}
@@ -78,13 +80,16 @@ export const Section: React.FC<SectionProps> = ({ title, hint, actions, classNam
   </section>
 );
 
-/** Tinted block for supporting information next to the main content. */
+/** Supporting information next to the main content. */
 export const Aside: React.FC<{ title?: string; className?: string; children: React.ReactNode }> = ({ title, className, children }) => (
-  <aside className={cn('rounded-[18px] bg-haze p-5 sm:p-6', className)}>
+  <aside className={cn('panel p-(--pad)', className)}>
     {title && <h2 className="mb-3 font-display text-lg font-semibold">{title}</h2>}
     {children}
   </aside>
 );
+
+/** The top of an overview: where you are and what is waiting, on a sign in the colour of your line. */
+export const Sign: React.FC<{ children: React.ReactNode }> = ({ children }) => <div className="sign">{children}</div>;
 
 export interface Figure {
   label: string;
@@ -92,9 +97,15 @@ export interface Figure {
   to?: string;
 }
 
-/** Counts set as a sentence of numbers. */
-export const Figures: React.FC<{ items: Figure[]; loading?: boolean; className?: string }> = ({ items, loading, className }) => (
-  <dl className={cn('grid grid-cols-2 gap-x-8 gap-y-6 sm:flex sm:flex-wrap sm:gap-x-12', className)}>
+/** Counts, each a way into its list. On a sign they share its full width. */
+export const Figures: React.FC<{ items: Figure[]; loading?: boolean; board?: boolean; className?: string }> = ({ items, loading, board, className }) => (
+  <dl
+    className={cn(
+      'grid grid-cols-2 gap-x-8 gap-y-6',
+      board ? 'sign__board sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none' : 'sm:flex sm:flex-wrap sm:gap-x-12',
+      className,
+    )}
+  >
     {items.map(({ label, value, to }) => (
       <div key={label} className="relative flex flex-col">
         <dt className="order-2 text-sm text-ink-soft">
@@ -109,7 +120,7 @@ export const Figures: React.FC<{ items: Figure[]; loading?: boolean; className?:
             label
           )}
         </dt>
-        <dd className="order-1 font-display text-3xl font-semibold">{loading ? <Skeleton className="my-1.5 h-7 w-12" /> : value}</dd>
+        <dd className={cn('order-1 font-display font-semibold', board ? 'text-4xl leading-tight' : 'text-3xl')}>{loading ? <Skeleton className="my-1.5 h-7 w-12" /> : value}</dd>
       </div>
     ))}
   </dl>

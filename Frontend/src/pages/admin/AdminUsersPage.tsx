@@ -8,9 +8,10 @@ import { useAuthStore } from '../../store/useAuthStore';
 import { useDetails } from '../../hooks/useDetails';
 import { useLinkParam } from '../../hooks/useLinkParam';
 import { useLoad } from '../../hooks/useLoad';
-import { roleKey, type RoleKey } from '../../lib/status';
+import { partyOf, roleKey, type RoleKey } from '../../lib/status';
 import { formatDate, isolate, matches } from '../../lib/format';
 import {
+  Avatar,
   Button,
   Column,
   ConfirmModal,
@@ -39,7 +40,7 @@ type StatusFilter = 'all' | 'active' | 'suspended';
 
 const AccountStatus: React.FC<{ active: boolean }> = ({ active }) => {
   const { t } = useTranslation();
-  return <StatusMark kind={active ? 'now' : 'stop'}>{t(active ? 'admin.users.active' : 'admin.users.suspended')}</StatusMark>;
+  return <StatusMark kind={active ? 'on' : 'stop'}>{t(active ? 'admin.users.active' : 'admin.users.suspended')}</StatusMark>;
 };
 
 export const AdminUsersPage: React.FC = () => {
@@ -102,7 +103,14 @@ export const AdminUsersPage: React.FC = () => {
     {
       header: t('admin.users.name'),
       role: 'lead',
-      cell: (a) => <RowTitle title={a.name} sub={<bdi>@{a.username}</bdi>} onOpen={() => open(a)} />,
+      cell: (a) => (
+        <RowTitle
+          mark={<Avatar name={a.name} line={partyOf(a.role)} />}
+          title={a.name}
+          sub={<bdi>@{a.username}</bdi>}
+          onOpen={() => open(a)}
+        />
+      ),
     },
     { header: t('account.role'), cell: (a) => <Role role={a.role} /> },
     {
@@ -137,7 +145,7 @@ export const AdminUsersPage: React.FC = () => {
   const names = { name: isolate(switching?.name), username: isolate(switching?.username) };
 
   return (
-    <div className="space-y-9">
+    <div className="space-y-6">
       <PageHeader
         title={t('nav.users')}
         lead={loading || failed ? undefined : t('admin.users.lead', { count: accounts.length })}
@@ -152,15 +160,16 @@ export const AdminUsersPage: React.FC = () => {
       {failed ? (
         <LoadFailed onRetry={reload} busy={refreshing} />
       ) : (
-        <div>
-          <div className="mb-5 space-y-4">
+        <div className="panel">
+          <div className="panel__bar">
             <FilterTabs
+              className="w-full"
               label={t('admin.users.filterRole')}
               value={role}
               onChange={setRole}
               options={(Object.keys(roles) as RoleFilter[]).map((value) => ({ value, label: roles[value], count: count(value) }))}
             />
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex w-full flex-wrap items-center gap-3">
               <SearchField value={query} onChange={setQuery} placeholder={t('admin.users.search')} />
               <Select
                 aria-label={t('admin.users.filterStatus')}
@@ -201,6 +210,7 @@ export const AdminUsersPage: React.FC = () => {
       <Sheet
         isOpen={opened !== null}
         onClose={close}
+        mark={<Avatar size="lg" name={opened?.name} line={partyOf(opened?.role)} />}
         title={<bdi>{opened?.name}</bdi>}
         subtitle={opened && <AccountStatus active={opened.isActive} />}
         footer={

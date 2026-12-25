@@ -6,9 +6,9 @@ import { UpgradeRequestDetailsDto } from '../../types/dashboard';
 import { enRoles } from '../../types/enums';
 import { useAuthStore } from '../../store/useAuthStore';
 import { useLoad } from '../../hooks/useLoad';
-import { requestState, roleKey } from '../../lib/status';
+import { partyOf, requestState, roleKey } from '../../lib/status';
 import { formatDate } from '../../lib/format';
-import { Button, Column, PageHeader, RequestStatus, RowActions, RowTitle, Section, Skeleton, Table } from '../../components/ui';
+import { Avatar, Button, Column, PageHeader, RequestStatus, RowActions, RowTitle, Section, Skeleton, Table } from '../../components/ui';
 import { Steps } from '../../components/brand/Steps';
 import { organisationOf, reviewerLine, RoleRequestSheet } from '../../components/requests/RoleRequest';
 import { RoleRequestForm, RoleRequestKind } from '../../components/requests/RoleRequestForm';
@@ -50,7 +50,14 @@ export const UserUpgradesPage: React.FC = () => {
     {
       header: t('roleRequest.role'),
       role: 'lead',
-      cell: (r) => <RowTitle title={t(`roles.${roleKey(r.requestedRole)}`)} sub={<bdi>{organisationOf(r)}</bdi>} onOpen={() => setDetails(r)} />,
+      cell: (r) => (
+        <RowTitle
+          mark={<Avatar place name={organisationOf(r)} line={partyOf(r.requestedRole)} />}
+          title={t(`roles.${roleKey(r.requestedRole)}`)}
+          sub={<bdi>{organisationOf(r)}</bdi>}
+          onOpen={() => setDetails(r)}
+        />
+      ),
     },
     { header: t('roleRequest.officialEmail'), cell: (r) => <bdi className="break-all">{r.officialEmail || t('common.notGiven')}</bdi> },
     { header: t('roleRequest.sent'), cell: (r) => formatDate(r.createdAt) },
@@ -69,7 +76,7 @@ export const UserUpgradesPage: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-14">
+    <div className="space-y-6">
       <PageHeader
         title={t('roleRequest.pageTitle')}
         tabTitle={t('nav.getRole')}
@@ -94,9 +101,9 @@ export const UserUpgradesPage: React.FC = () => {
       )}
 
       {basic && (
-        <div className="grid gap-x-14 gap-y-12 md:grid-cols-2 md:grid-rows-[repeat(5,auto)] md:gap-y-0">
+        <div className="grid gap-6 md:grid-cols-2 md:grid-rows-[repeat(5,auto)] md:gap-y-0">
           {KINDS.map((kind) => (
-            <section key={kind} className="grid content-start justify-items-start md:row-span-5 md:grid-rows-subgrid">
+            <section key={kind} className="panel grid content-start justify-items-start p-(--pad) md:row-span-5 md:grid-rows-subgrid">
               <div className="mb-5 flex h-2 w-full gap-px overflow-hidden rounded-full" aria-hidden>
                 {kind === 'student' ? (
                   <span className="flex-1 bg-student" />
@@ -128,14 +135,14 @@ export const UserUpgradesPage: React.FC = () => {
             </section>
           ))}
           {!canAsk && !loading && (
-            <p id="role-request-blocked" className="-mt-7 text-sm text-ink-soft md:col-span-2 md:mt-4">
+            <p id="role-request-blocked" className="text-sm text-ink-soft md:col-span-2 md:mt-4">
               {t(state === 'approved' ? 'roleRequest.blockedApproved' : 'roleRequest.blockedPending')}
             </p>
           )}
         </div>
       )}
 
-      <Section title={t('roleRequest.history')}>
+      <Section flush title={t('roleRequest.history')}>
         <Table
           label={t('roleRequest.history')}
           columns={columns}

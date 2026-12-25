@@ -9,6 +9,7 @@ import { useLoad } from '../../hooks/useLoad';
 import { trainingState } from '../../lib/status';
 import { isolate, matches } from '../../lib/format';
 import {
+  Avatar,
   Button,
   Column,
   ConfirmModal,
@@ -76,7 +77,7 @@ export const CompanyTraineesPage: React.FC = () => {
     {
       header: t('company.trainees.trainee'),
       role: 'lead',
-      cell: (s) => <RowTitle title={s.studentName} onOpen={() => openProfile(s)} />,
+      cell: (s) => <RowTitle mark={<Avatar name={s.studentName} line="student" />} title={s.studentName} onOpen={() => openProfile(s)} />,
     },
     { header: t('company.trainees.college'), cell: (s) => <bdi>{s.collegeName || t('common.notGiven')}</bdi> },
     { header: t('company.trainees.major'), cell: (s) => <bdi>{s.major || t('common.notGiven')}</bdi> },
@@ -112,7 +113,7 @@ export const CompanyTraineesPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-9">
+    <div className="space-y-6">
       <PageHeader
         title={t('nav.trainees')}
         lead={loading || failed || trainees.length === 0 ? undefined : t('company.trainees.lead', { count: count('active') })}
@@ -127,8 +128,8 @@ export const CompanyTraineesPage: React.FC = () => {
       {failed ? (
         <LoadFailed onRetry={reload} busy={refreshing} />
       ) : (
-        <div>
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="panel">
+          <div className="panel__bar">
             <FilterTabs
               label={t('company.trainees.filter')}
               value={filter}

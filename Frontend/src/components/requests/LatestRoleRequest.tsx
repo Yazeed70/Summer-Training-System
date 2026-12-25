@@ -4,9 +4,9 @@ import { useNavigate } from 'react-router-dom';
 import { UpgradeRequestDetailsDto } from '../../types/dashboard';
 import { enRoles } from '../../types/enums';
 import { useAuthStore } from '../../store/useAuthStore';
-import { requestState, roleKey } from '../../lib/status';
+import { partyOf, requestState, roleKey } from '../../lib/status';
 import { formatDate } from '../../lib/format';
-import { Button, RequestStatus } from '../ui';
+import { Avatar, Button, RequestStatus } from '../ui';
 import { organisationOf, reviewerLine } from './RoleRequest';
 
 interface LatestRoleRequestProps {
@@ -26,24 +26,27 @@ export const LatestRoleRequest: React.FC<LatestRoleRequestProps> = ({ request, o
   const mustSignIn = state === 'approved' && user?.role === enRoles.BasicUser;
 
   return (
-    <section className="flex flex-col gap-x-10 gap-y-5 rounded-[18px] bg-haze p-5 sm:p-6 md:flex-row md:items-start md:justify-between">
-      <div className="min-w-0">
-        <h2 className="font-display text-lg font-semibold">{t('roleRequest.latest', { role: t(`roles.${roleKey(request.requestedRole)}`) })}</h2>
-        <p className="mt-0.5">
-          <bdi>{organisationOf(request)}</bdi>
-        </p>
-        <p className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-ink-soft">
-          <RequestStatus status={request.status} by={reviewerLine(request.requestedRole)} />
-          {request.createdAt && <span>{t('roleRequest.sentOn', { date: formatDate(request.createdAt) })}</span>}
-          {request.officialEmail && <bdi className="break-all">{request.officialEmail}</bdi>}
-        </p>
-        {request.comment && (
-          <p className="mt-3 max-w-prose">
-            <span className="text-ink-soft">{t(state === 'rejected' ? 'roleRequest.whyRejected' : 'roleRequest.note')}</span>{' '}
-            <bdi className="whitespace-pre-line">{request.comment}</bdi>
+    <section className="panel flex flex-col gap-x-10 gap-y-5 p-(--pad) md:flex-row md:items-start md:justify-between">
+      <div className="flex min-w-0 gap-4">
+        <Avatar place size="lg" name={organisationOf(request)} line={partyOf(request.requestedRole)} className="max-sm:hidden" />
+        <div className="min-w-0">
+          <h2 className="font-display text-lg font-semibold">{t('roleRequest.latest', { role: t(`roles.${roleKey(request.requestedRole)}`) })}</h2>
+          <p className="mt-0.5">
+            <bdi>{organisationOf(request)}</bdi>
           </p>
-        )}
-        {mustSignIn && <p className="mt-3 font-medium">{t('roleRequest.signInAgain')}</p>}
+          <p className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-ink-soft">
+            <RequestStatus status={request.status} by={reviewerLine(request.requestedRole)} />
+            {request.createdAt && <span>{t('roleRequest.sentOn', { date: formatDate(request.createdAt) })}</span>}
+            {request.officialEmail && <bdi className="break-all">{request.officialEmail}</bdi>}
+          </p>
+          {request.comment && (
+            <p className="mt-3 max-w-prose">
+              <span className="text-ink-soft">{t(state === 'rejected' ? 'roleRequest.whyRejected' : 'roleRequest.note')}</span>{' '}
+              <bdi className="whitespace-pre-line">{request.comment}</bdi>
+            </p>
+          )}
+          {mustSignIn && <p className="mt-3 font-medium">{t('roleRequest.signInAgain')}</p>}
+        </div>
       </div>
       <div className="flex shrink-0 flex-wrap gap-2 max-md:-ms-3.5">
         {action}

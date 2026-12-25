@@ -15,10 +15,10 @@ export const DeadEnd: React.FC<{ title: string; body: string; action: string }> 
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="flex h-(--bar-height) items-center justify-between bg-header px-(--gutter)">
-        <Logo onDark />
+      <header className="flex h-(--bar-height) items-center justify-between border-b border-rule bg-canvas px-(--gutter)">
+        <Logo />
         <div className="-me-2.5">
-          <Preferences onDark />
+          <Preferences />
         </div>
       </header>
       <main className="flex flex-1 flex-col justify-center pb-24">

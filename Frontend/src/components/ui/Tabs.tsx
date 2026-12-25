@@ -58,7 +58,7 @@ export function Tabs<T extends string>({ label, value, onChange, options, childr
               onClick={() => onChange(option.value)}
               className={cn(
                 'flex items-baseline gap-2 border-b-4 pb-2.5 font-display font-medium whitespace-nowrap sm:text-lg transition-colors duration-150 focus-visible:-outline-offset-3',
-                selected ? 'border-ink text-ink' : 'border-transparent text-ink-soft hover:text-ink',
+                selected ? 'border-action text-ink' : 'border-transparent text-ink-soft hover:text-ink',
               )}
             >
               {option.label}

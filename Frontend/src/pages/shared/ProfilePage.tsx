@@ -8,10 +8,11 @@ import { userService } from '../../api/userService';
 import { enRoles } from '../../types/enums';
 import { UpgradeRequestDetailsDto, UserProfileResponseDto } from '../../types/dashboard';
 import { useLoad } from '../../hooks/useLoad';
-import { requestState, roleKey } from '../../lib/status';
+import { partyOf, requestState } from '../../lib/status';
 import { copyText } from '../../lib/clipboard';
 import { formatDate } from '../../lib/format';
-import { Aside, Button, buttonClass, DetailList, IconButton, Input, LoadFailed, PageHeader, Section, Skeleton } from '../../components/ui';
+import { Aside, Avatar, Button, buttonClass, DetailList, IconButton, Input, LoadFailed, PageHeader, Section, Skeleton } from '../../components/ui';
+import { Role } from '../../components/people/Role';
 import { LatestRoleRequest } from '../../components/requests/LatestRoleRequest';
 import { CancelRoleRequest } from '../../components/requests/CancelRoleRequest';
 
@@ -139,7 +140,7 @@ export const ProfilePage: React.FC = () => {
   const { profile, request } = data;
   const [copied, setCopied] = useState(false);
   const [cancelling, setCancelling] = useState<string | null>(null);
-  const role = t(`roles.${roleKey(profile?.roleName ?? user?.role)}`);
+  const role = profile?.roleName ?? user?.role;
   const notGiven = t('common.notGiven');
   const basic = user?.role === enRoles.BasicUser;
   const waiting = request ? ['pending', 'approved'].includes(requestState(request.status)) : false;
@@ -152,7 +153,7 @@ export const ProfilePage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-6">
       <PageHeader
         title={t('account.title')}
         lead={t(!basic ? 'account.lead' : waiting ? 'account.leadWaiting' : 'account.leadBasic')}
@@ -182,8 +183,8 @@ export const ProfilePage: React.FC = () => {
       {failed ? (
         <LoadFailed onRetry={reload} busy={refreshing} />
       ) : (
-        <div className="grid items-start gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <div className="space-y-12">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+          <div className="space-y-6">
             <Section title={t('account.nameTitle')}>
               {loading ? <Skeleton className="h-18 w-full" /> : <NameForm name={profile?.name ?? ''} onSaved={reload} />}
             </Section>
@@ -200,33 +201,45 @@ export const ProfilePage: React.FC = () => {
                 ))}
               </div>
             ) : (
-              <DetailList
-                stacked
-                items={[
-                  { label: t('account.role'), value: role },
-                  { label: t('account.username'), value: <bdi>{profile?.username}</bdi> },
-                  { label: t('account.email'), value: <bdi className="break-all">{profile?.email || notGiven}</bdi> },
-                  { label: t('account.phone'), value: <bdi dir="ltr">{profile?.phoneNumber || notGiven}</bdi> },
-                  { label: t('account.created'), value: formatDate(profile?.createdAt, notGiven) },
-                  {
-                    label: t('account.id'),
-                    wide: true,
-                    value: (
-                      <>
-                        <span className="flex items-center gap-1">
-                          <bdi dir="ltr" className="min-w-0 text-sm break-all">
-                            {profile?.publicId || notGiven}
-                          </bdi>
-                          <IconButton label={t('account.copyId')} onClick={copyId} className="-my-2">
-                            {copied ? <Check /> : <Copy />}
-                          </IconButton>
-                        </span>
-                        <span className="mt-1 block text-sm font-normal text-ink-soft">{t('account.idHint')}</span>
-                      </>
-                    ),
-                  },
-                ]}
-              />
+              <>
+                <div className="mt-4 mb-5 flex items-center gap-4 border-b border-rule pb-5">
+                  <Avatar size="lg" name={profile?.name} line={partyOf(role)} />
+                  <div className="min-w-0">
+                    <p className="font-medium break-words">
+                      <bdi>{profile?.name}</bdi>
+                    </p>
+                    <p className="text-sm text-ink-soft">
+                      <Role role={role} />
+                    </p>
+                  </div>
+                </div>
+                <DetailList
+                  stacked
+                  items={[
+                    { label: t('account.username'), value: <bdi>{profile?.username}</bdi> },
+                    { label: t('account.email'), value: <bdi className="break-all">{profile?.email || notGiven}</bdi> },
+                    { label: t('account.phone'), value: <bdi dir="ltr">{profile?.phoneNumber || notGiven}</bdi> },
+                    { label: t('account.created'), value: formatDate(profile?.createdAt, notGiven) },
+                    {
+                      label: t('account.id'),
+                      wide: true,
+                      value: (
+                        <>
+                          <span className="flex items-center gap-1">
+                            <bdi dir="ltr" className="min-w-0 text-sm break-all">
+                              {profile?.publicId || notGiven}
+                            </bdi>
+                            <IconButton label={t('account.copyId')} onClick={copyId} className="-my-2">
+                              {copied ? <Check /> : <Copy />}
+                            </IconButton>
+                          </span>
+                          <span className="mt-1 block text-sm font-normal text-ink-soft">{t('account.idHint')}</span>
+                        </>
+                      ),
+                    },
+                  ]}
+                />
+              </>
             )}
           </Aside>
         </div>

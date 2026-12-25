@@ -6,9 +6,10 @@ import { UpgradeRequestsListDto } from '../../types/dashboard';
 import { useDetails } from '../../hooks/useDetails';
 import { useLinkParam } from '../../hooks/useLinkParam';
 import { useLoad } from '../../hooks/useLoad';
-import { requestState, roleKey, type RequestState } from '../../lib/status';
+import { partyOf, requestState, roleKey, type RequestState } from '../../lib/status';
 import { formatDate, isolate, matches } from '../../lib/format';
 import {
+  Avatar,
   Button,
   Column,
   FileViewerModal,
@@ -74,7 +75,14 @@ export const AdminUpgradesPage: React.FC = () => {
     {
       header: t('admin.requests.applicant'),
       role: 'lead',
-      cell: (r) => <RowTitle title={r.userName} sub={r.createdAt && t('roleRequest.sentOn', { date: formatDate(r.createdAt) })} onOpen={() => open(r)} />,
+      cell: (r) => (
+        <RowTitle
+          mark={<Avatar name={r.userName} line={partyOf(r.requestedRole)} />}
+          title={r.userName}
+          sub={r.createdAt && t('roleRequest.sentOn', { date: formatDate(r.createdAt) })}
+          onOpen={() => open(r)}
+        />
+      ),
     },
     { header: t('roleRequest.role'), cell: (r) => <Role role={r.requestedRole} /> },
     { header: t('admin.users.organisation'), cell: (r) => <bdi>{organisationOf(r) || t('common.notGiven')}</bdi> },
@@ -108,14 +116,14 @@ export const AdminUpgradesPage: React.FC = () => {
   const target = answering?.request;
 
   return (
-    <div className="space-y-9">
+    <div className="space-y-6">
       <PageHeader title={t('nav.roleRequests')} lead={loading || failed ? undefined : t('college.waiting', { count: count('pending') })} onRefresh={reload} />
 
       {failed ? (
         <LoadFailed onRetry={reload} busy={refreshing} />
       ) : (
-        <div>
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="panel">
+          <div className="panel__bar">
             <FilterTabs
               label={t('college.requests.answerFilter')}
               value={filter}

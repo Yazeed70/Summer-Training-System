@@ -8,6 +8,7 @@ import { useLinkParam } from '../../hooks/useLinkParam';
 import { useLoad } from '../../hooks/useLoad';
 import { isolate, matches } from '../../lib/format';
 import {
+  Avatar,
   Button,
   Column,
   ConfirmModal,
@@ -171,7 +172,13 @@ export const OrganisationsAdmin: React.FC<OrganisationsAdminProps> = ({ kind, ti
     {
       header: t(`organisation.${kind}.name`),
       role: 'lead',
-      cell: (o) => <RowTitle title={o.name} sub={<bdi>{o.address || t('admin.organisations.noAddress')}</bdi>} />,
+      cell: (o) => (
+        <RowTitle
+          mark={<Avatar place name={o.name} line={kind} />}
+          title={o.name}
+          sub={<bdi>{o.address || t('admin.organisations.noAddress')}</bdi>}
+        />
+      ),
     },
     {
       header: t(`directory.${isCompany ? 'companies' : 'colleges'}.people`),
@@ -193,7 +200,7 @@ export const OrganisationsAdmin: React.FC<OrganisationsAdminProps> = ({ kind, ti
     {
       header: t('common.status'),
       cell: (o) => (
-        <StatusMark kind={o.isActive ? 'now' : 'off'}>{t(o.isActive ? 'admin.organisations.active' : 'admin.organisations.inactive')}</StatusMark>
+        <StatusMark kind={o.isActive ? 'on' : 'off'}>{t(o.isActive ? 'admin.organisations.active' : 'admin.organisations.inactive')}</StatusMark>
       ),
     },
     {
@@ -252,7 +259,7 @@ export const OrganisationsAdmin: React.FC<OrganisationsAdminProps> = ({ kind, ti
   }[step.kind];
 
   return (
-    <div className="space-y-9">
+    <div className="space-y-6">
       <PageHeader
         title={title}
         lead={loading || failed || list.length === 0 ? undefined : lead.join(' ')}
@@ -267,8 +274,8 @@ export const OrganisationsAdmin: React.FC<OrganisationsAdminProps> = ({ kind, ti
       {failed ? (
         <LoadFailed onRetry={reload} busy={refreshing} />
       ) : (
-        <div>
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="panel">
+          <div className="panel__bar">
             <FilterTabs
               label={t('admin.organisations.filter')}
               value={filter}

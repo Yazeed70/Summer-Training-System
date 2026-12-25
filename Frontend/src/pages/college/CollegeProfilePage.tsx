@@ -57,7 +57,7 @@ export const CollegeProfilePage: React.FC = () => {
               ))}
             </ul>
           )}
-          <Link to="/college#documents" className={buttonClass('outline', 'sm', 'mt-4 bg-canvas')}>
+          <Link to="/college#documents" className={buttonClass('outline', 'sm', 'mt-4')}>
             {t('organisation.college.manageDocuments')}
           </Link>
         </div>

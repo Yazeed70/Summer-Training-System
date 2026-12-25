@@ -64,3 +64,18 @@ export const academicYearOf = (date = new Date()) => {
 export const isAccountId = (value: string) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value.trim());
 
 export const isEmail = (value: string) => /^\S+@\S+\.\S+$/.test(value.trim());
+
+const TITLES = new Set(['of', 'and', 'the', 'for', 'college', 'faculty', 'company', 'dr', 'eng', 'mr', 'mrs', 'ms', 'prof', 'كلية', 'شركة', 'د', 'أ', 'م']);
+
+/** "Abdullah Al-Zahrani" is AZ and "College of Computer Science" is CS. */
+export const initials = (name?: string | null) => {
+  const words = (name ?? '')
+    .split(/\s+/)
+    .map((word) => word.replace(/^(al|el)-/i, '').replace(/^ال(?=..)/, '').replace(/[^\p{L}\p{N}]/gu, ''))
+    .filter((word) => word && !TITLES.has(word.toLowerCase()));
+  const [first] = words;
+  if (!first) return '?';
+  // Arabic letters would join into a word of their own, so one is enough.
+  if (/\p{Script=Arabic}/u.test(first)) return first[0];
+  return (first[0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase();
+};

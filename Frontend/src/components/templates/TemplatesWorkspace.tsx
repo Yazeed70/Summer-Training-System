@@ -190,7 +190,7 @@ export const TemplatesWorkspace: React.FC<TemplatesWorkspaceProps> = ({ owner, l
     { header: t('templates.gradedBy'), cell: (x) => <GradersLabel graders={gradersOf(x)} /> },
     {
       header: t('common.status'),
-      cell: (x) => <StatusMark kind={x.isAvailable ? 'now' : 'off'}>{t(x.isAvailable ? 'templates.open' : 'templates.hidden')}</StatusMark>,
+      cell: (x) => <StatusMark kind={x.isAvailable ? 'on' : 'off'}>{t(x.isAvailable ? 'templates.open' : 'templates.hidden')}</StatusMark>,
     },
     {
       header: t('templates.received'),
@@ -230,7 +230,7 @@ export const TemplatesWorkspace: React.FC<TemplatesWorkspaceProps> = ({ owner, l
   const cannotDelete = deleting !== null && Boolean(deleting.submissionsCount);
 
   return (
-    <div className="space-y-9">
+    <div className="space-y-6">
       <PageHeader
         title={t('nav.templates')}
         lead={
@@ -252,8 +252,8 @@ export const TemplatesWorkspace: React.FC<TemplatesWorkspaceProps> = ({ owner, l
       {failed ? (
         <LoadFailed onRetry={reload} busy={refreshing} />
       ) : (
-        <div>
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="panel">
+          <div className="panel__bar">
             <FilterTabs
               label={t('templates.filter')}
               value={filter}
@@ -268,6 +268,7 @@ export const TemplatesWorkspace: React.FC<TemplatesWorkspaceProps> = ({ owner, l
               <Select
                 aria-label={t('templates.filterGraders')}
                 wrapClassName="sm:w-52"
+                className="bg-haze ring-transparent hover:ring-field"
                 value={graders}
                 onChange={(e) => setGraders(e.target.value as typeof graders)}
                 options={[
@@ -403,7 +404,7 @@ export const TemplatesWorkspace: React.FC<TemplatesWorkspaceProps> = ({ owner, l
               <div>
                 <dt className="text-sm text-ink-soft">{t('common.status')}</dt>
                 <dd>
-                  <StatusMark kind={previewing.isAvailable ? 'now' : 'off'}>{t(previewing.isAvailable ? 'templates.open' : 'templates.hidden')}</StatusMark>
+                  <StatusMark kind={previewing.isAvailable ? 'on' : 'off'}>{t(previewing.isAvailable ? 'templates.open' : 'templates.hidden')}</StatusMark>
                 </dd>
               </div>
               <div>

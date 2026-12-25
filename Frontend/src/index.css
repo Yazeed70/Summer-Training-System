@@ -6,85 +6,156 @@
  * The design in one paragraph
  * ---------------------------
  * A training request travels between three parties, so the interface borrows from
- * route maps: each party has a line, and every status is a stop on it.
- * Colour is reserved for that. Amber is the student, green is the college, blue is
- * the company, brick means something stopped. Everything else is ink on white.
+ * route maps: each party has a line, and every status is a stop on it. Amber is the
+ * student, green is the college, blue is the company, and the administrator sees all
+ * three. Whoever signs in travels on their own line, so its colour is their theme: it
+ * paints the navigation, the main button and the sign on top of the overview. The rest
+ * is ink on white panels over a cool grey, or the same on graphite in the dark theme.
  */
 :root {
+  color-scheme: light;
+
+  /* From the back to the front: the page, the panels on it, tints inside a panel. */
+  --page: #eef1f5;
   --canvas: #ffffff;
-  --haze: #edf4f2;
-  --haze-deep: #dde9e6;
-  --rule: #d3e0dd;
-  --field: #7a9693;
-  --ink: #0e2f31;
-  --ink-soft: #486462;
+  --haze: #f3f5f8;
+  --haze-deep: #e3e8ee;
+  --rule: #dce2e9;
+  --field: #7e8c9b;
+  --ink: #131b28;
+  --ink-soft: #536071;
 
-  --action: #0f3d3e;
-  --action-hover: #1a5556;
-  --action-ink: #ffffff;
-
-  --student: #eda013;
-  --student-ink: #7d4c00;
-  --student-soft: #fdf0d4;
-  --college: #12936c;
-  --college-ink: #0a6549;
-  --college-soft: #dbf2e9;
-  --company: #2a83ce;
-  --company-ink: #12588f;
-  --company-soft: #ddedfa;
-  --stop: #c23b28;
-  --stop-ink: #a32c1b;
-  --stop-soft: #fbe6e1;
+  --student: #f2a516;
+  --student-ink: #7a4a00;
+  --student-soft: #fff0cf;
+  --college: #0e9467;
+  --college-ink: #086247;
+  --college-soft: #d8f3e7;
+  --company: #2478d6;
+  --company-ink: #13539b;
+  --company-soft: #dfecfc;
+  --stop: #cf3a2a;
+  --stop-ink: #a92b1d;
+  --stop-soft: #fde6e2;
   --stop-fill-ink: #ffffff;
 
-  --focus: #12588f;
-  --scrim: rgb(7 24 25 / 0.55);
+  --focus: #13539b;
+  --scrim: rgb(13 20 31 / 0.5);
 
-  /* The header is dark in both themes, so the lines on it use their bright values. */
-  --header: #0f3d3e;
-  --header-ink: #ffffff;
-  --header-soft: #a9c7c4;
-  --header-raise: #1a5152;
+  /* Without a role yet, and for the administrator: ink. */
+  --action: #131b28;
+  --action-hover: #2c3849;
+  --action-ink: #ffffff;
+  --action-text: #131b28;
+  --action-soft: #e3e8ee;
+  --sign: #17202e;
+  --sign-ink: #ffffff;
 
-  --gutter: max(1.25rem, calc((100vw - 74rem) / 2));
+  --map: #e4e9ef;
+
+  /* The training track is amber on a panel. On the sign it takes the ink of the sign. */
+  --track: var(--student);
+  --track-ink: #1f1603;
+  --track-ahead: var(--haze-deep);
+
+  --gutter: max(1.25rem, calc((100vw - 77rem) / 2));
   --bar-height: 4rem;
   --auth-gutter: clamp(1.25rem, 5vw, 4.5rem);
+}
+
+:root[data-role="student"] {
+  --action: #f9b32b;
+  --action-hover: #eca212;
+  --action-ink: #1f1603;
+  --action-text: #7a4a00;
+  --action-soft: #fff0cf;
+  --sign: #fbb934;
+  --sign-ink: #1f1603;
+}
+:root[data-role="college"] {
+  --action: #0b7a56;
+  --action-hover: #086247;
+  --action-ink: #ffffff;
+  --action-text: #086247;
+  --action-soft: #d8f3e7;
+  --sign: #0b7a56;
+  --sign-ink: #ffffff;
+}
+:root[data-role="company"] {
+  --action: #1a62bd;
+  --action-hover: #13539b;
+  --action-ink: #ffffff;
+  --action-text: #13539b;
+  --action-soft: #dfecfc;
+  --sign: #1a62bd;
+  --sign-ink: #ffffff;
 }
 
 .dark {
   color-scheme: dark;
 
-  --canvas: #0b2224;
-  --haze: #113032;
-  --haze-deep: #1a4042;
-  --rule: #214848;
-  --field: #64908c;
-  --ink: #e9f3f1;
-  --ink-soft: #a6c1be;
-
-  --action: #e9f3f1;
-  --action-hover: #ffffff;
-  --action-ink: #0b2224;
+  --page: #0f1319;
+  --canvas: #181e27;
+  --haze: #202833;
+  --haze-deep: #2b3542;
+  --rule: #2c3643;
+  --field: #708092;
+  --ink: #f1f4f8;
+  --ink-soft: #a7b4c3;
 
   --student: #ffbd43;
-  --student-ink: #ffcf78;
-  --student-soft: #3b2e0d;
-  --college: #37c799;
-  --college-ink: #78e0bc;
-  --college-soft: #0d3d2f;
-  --company: #66b1f1;
-  --company-ink: #a2d0f8;
-  --company-soft: #12365a;
-  --stop: #f27d69;
-  --stop-ink: #ffa999;
-  --stop-soft: #4a211b;
+  --student-ink: #ffd183;
+  --student-soft: #40310f;
+  --college: #35c896;
+  --college-ink: #84e4c1;
+  --college-soft: #0f3f30;
+  --company: #6bb0f5;
+  --company-ink: #a9d1fb;
+  --company-soft: #17395f;
+  --stop: #f47c68;
+  --stop-ink: #ffab9c;
+  --stop-soft: #4c211b;
   --stop-fill-ink: #2b0d08;
 
-  --focus: #ffbd43;
-  --scrim: rgb(2 10 11 / 0.7);
+  --focus: var(--student);
+  --scrim: rgb(4 7 11 / 0.68);
 
-  --header: #071819;
-  --header-raise: #123234;
+  --action: #f1f4f8;
+  --action-hover: #ffffff;
+  --action-ink: #131b28;
+  --action-text: #f1f4f8;
+  --action-soft: #2b3542;
+  --sign: #263140;
+  --sign-ink: #ffffff;
+
+  --map: #0b0f14;
+}
+.dark[data-role="student"] {
+  --action: var(--student);
+  --action-hover: #ffcd70;
+  --action-ink: #1f1603;
+  --action-text: #ffd183;
+  --action-soft: #40310f;
+  --sign: #f3ad2f;
+  --sign-ink: #1f1603;
+}
+.dark[data-role="college"] {
+  --action: #35c896;
+  --action-hover: #5fd9b0;
+  --action-ink: #04231a;
+  --action-text: #84e4c1;
+  --action-soft: #0f3f30;
+  --sign: #0b6b4c;
+  --sign-ink: #ffffff;
+}
+.dark[data-role="company"] {
+  --action: #6bb0f5;
+  --action-hover: #92c6f9;
+  --action-ink: #06203c;
+  --action-text: #a9d1fb;
+  --action-soft: #17395f;
+  --sign: #1b58a6;
+  --sign-ink: #ffffff;
 }
 
 /* Where the record tables stack, and most two-column layouts with them. */
@@ -98,6 +169,7 @@
   --color-transparent: transparent;
   --color-current: currentColor;
 
+  --color-page: var(--page);
   --color-canvas: var(--canvas);
   --color-haze: var(--haze);
   --color-haze-deep: var(--haze-deep);
@@ -108,6 +180,8 @@
   --color-action: var(--action);
   --color-action-hover: var(--action-hover);
   --color-action-ink: var(--action-ink);
+  --color-action-text: var(--action-text);
+  --color-action-soft: var(--action-soft);
   --color-student: var(--student);
   --color-student-ink: var(--student-ink);
   --color-student-soft: var(--student-soft);
@@ -121,11 +195,8 @@
   --color-stop-ink: var(--stop-ink);
   --color-stop-soft: var(--stop-soft);
   --color-stop-fill-ink: var(--stop-fill-ink);
-  --color-header: var(--header);
-  --color-header-ink: var(--header-ink);
-  --color-header-soft: var(--header-soft);
-  --color-header-raise: var(--header-raise);
   --color-scrim: var(--scrim);
+  --color-map: var(--map);
 
   /* Kufam was drawn as a bilingual face for street signs. Plex carries the reading. */
   --font-display: "Kufam Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
@@ -155,7 +226,7 @@
 
   body {
     min-height: 100dvh;
-    background: var(--canvas);
+    background: var(--page);
     color: var(--ink);
     font-size: 1rem;
     line-height: 1.6;
@@ -191,7 +262,7 @@
 
   ::selection {
     background: var(--student);
-    color: #0e2f31;
+    color: #131b28;
   }
 
   ::placeholder {
@@ -237,33 +308,24 @@
 
   .line-nav {
     --drop: 1.125rem;
-    --rail: 5px;
+    --rail: 7px;
     position: relative;
-  }
-  .line-nav[data-line="student"] {
-    --line: #ffbd43;
-  }
-  .line-nav[data-line="college"] {
-    --line: #37c799;
-  }
-  .line-nav[data-line="company"] {
-    --line: #66b1f1;
   }
   /* The administrator looks after all three lines. */
   .line-nav[data-line="admin"] {
     --rail: 9px;
-    --line: #ffffff;
+    --line: var(--ink);
     --line-paint: linear-gradient(
       to bottom,
-      #ffbd43 0 3px,
-      #37c799 3px 6px,
-      #66b1f1 6px 9px
+      var(--student) 0 3px,
+      var(--college) 3px 6px,
+      var(--company) 6px 9px
     );
   }
   /* No role yet: the line is planned but not built. */
   .line-nav[data-line="unassigned"] {
-    --line: #a9c7c4;
-    --line-paint: repeating-linear-gradient(to right, #a9c7c4 0 10px, transparent 10px 17px);
+    --line: var(--field);
+    --line-paint: repeating-linear-gradient(to right, var(--field) 0 10px, transparent 10px 17px);
   }
 
   .line-nav__scroll {
@@ -272,7 +334,9 @@
     scrollbar-width: none;
     padding-inline: var(--gutter);
     padding-bottom: var(--drop);
-    background: linear-gradient(var(--header), var(--header)) top / 100% calc(100% - var(--drop)) no-repeat;
+    background:
+      linear-gradient(var(--rule), var(--rule)) left calc(100% - var(--drop)) / 100% 1px no-repeat,
+      linear-gradient(var(--canvas), var(--canvas)) top / 100% calc(100% - var(--drop)) no-repeat;
   }
   .line-nav__scroll::-webkit-scrollbar {
     display: none;
@@ -299,21 +363,23 @@
   .line-nav__stop {
     position: relative;
     display: block;
-    padding: 0.5rem 0 1.375rem;
+    padding: 0.5rem 0 1.5rem;
     font-family: var(--font-display);
     font-weight: 500;
     font-size: 1rem;
     line-height: 1.4;
     white-space: nowrap;
-    color: var(--header-soft);
+    color: var(--ink-soft);
     transition: color 150ms;
   }
   .line-nav__stop:hover,
   .line-nav__stop[aria-current="page"] {
-    color: var(--header-ink);
+    color: var(--ink);
+  }
+  .line-nav__stop[aria-current="page"] {
+    font-weight: 600;
   }
   .line-nav__stop:focus-visible {
-    outline-color: #ffbd43;
     outline-offset: -2px;
     border-radius: 6px;
   }
@@ -321,11 +387,11 @@
     position: absolute;
     inset-inline-start: 0;
     bottom: 0;
-    width: 15px;
-    height: 15px;
+    width: 17px;
+    height: 17px;
     border-radius: 99px;
-    border: 3.5px solid var(--line);
-    background: var(--header);
+    border: 4px solid var(--line);
+    background: var(--canvas);
     transform: translateY(50%);
   }
 
@@ -335,23 +401,85 @@
     z-index: 2;
     left: 0;
     bottom: 0;
-    width: 25px;
-    height: 25px;
-    margin-left: -5px;
+    width: 29px;
+    height: 29px;
+    margin-left: -6px;
     border-radius: 99px;
-    border: 6px solid var(--line);
+    border: 7px solid var(--line);
     background: var(--canvas);
-    box-shadow: 0 0 0 3px var(--header);
+    box-shadow: 0 0 0 3px var(--canvas);
     transform: translate(var(--at, 0px), 50%);
     transition:
       transform 420ms cubic-bezier(0.6, 0, 0.2, 1),
       opacity 160ms;
     pointer-events: none;
   }
-  .line-nav[data-line="admin"] .line-nav__marker {
-    border-color: #ffffff;
-    background: var(--header);
-    box-shadow: 0 0 0 3px var(--header);
+
+  /* ---------------------------------------------------------------- */
+  /* Panels: what a page is made of                                    */
+  /* ---------------------------------------------------------------- */
+
+  .panel {
+    /* Titles, filters, rows and forms all start at this distance from the edge. */
+    --pad: 1.125rem;
+    border: 1px solid var(--rule);
+    border-radius: 18px;
+    background: var(--canvas);
+  }
+  @media (min-width: 40rem) {
+    .panel {
+      --pad: 1.5rem;
+    }
+  }
+  /* Filters and search on top of a list. */
+  .panel__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    padding: 1.125rem var(--pad);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Sign: the top of an overview, in the colour of your line           */
+  /* ---------------------------------------------------------------- */
+
+  .sign {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    padding: clamp(1.125rem, 3vw, 2.25rem);
+    background: var(--sign);
+    color: var(--sign-ink);
+
+    /* Everything on the sign is drawn in one ink. */
+    --canvas: var(--sign);
+    --ink: var(--sign-ink);
+    --ink-soft: color-mix(in oklab, var(--sign-ink) 90%, var(--sign));
+    --haze: color-mix(in oklab, var(--sign-ink) 8%, var(--sign));
+    --haze-deep: color-mix(in oklab, var(--sign-ink) 18%, var(--sign));
+    --rule: color-mix(in oklab, var(--sign-ink) 24%, var(--sign));
+    --field: color-mix(in oklab, var(--sign-ink) 55%, var(--sign));
+    --focus: var(--sign-ink);
+    --action: var(--sign-ink);
+    --action-hover: color-mix(in oklab, var(--sign-ink) 90%, var(--sign));
+    --action-ink: var(--sign);
+    --track: var(--sign-ink);
+    --track-ink: var(--sign);
+    --track-ahead: color-mix(in oklab, var(--sign-ink) 24%, var(--sign));
+  }
+
+  /* The counts stand under a line. The administrator, who looks after all three, gets all three. */
+  .sign__board {
+    margin-top: 2rem;
+    padding-top: 1.625rem;
+    background: linear-gradient(var(--rule), var(--rule)) top / 100% 2px no-repeat;
+  }
+  :root[data-role="admin"] .sign__board {
+    padding-top: 2rem;
+    background-image: linear-gradient(to bottom, #ffbd43 0 3px, #35c896 3px 6px, #6bb0f5 6px 9px);
+    background-size: 100% 9px;
   }
 
   /* ---------------------------------------------------------------- */
@@ -359,7 +487,7 @@
   /* ---------------------------------------------------------------- */
 
   .track {
-    --size: 1.5rem;
+    --size: 1.625rem;
     --rail: 8px;
     display: flex;
     flex-direction: column;
@@ -378,7 +506,7 @@
     top: calc(var(--size) / 2);
     bottom: calc(var(--size) / -2);
     width: var(--rail);
-    background: var(--haze-deep);
+    background: var(--track-ahead);
   }
   .track__leg:last-child > .track__rail {
     display: none;
@@ -388,7 +516,7 @@
     inset-inline: 0;
     top: 0;
     height: var(--done, 0%);
-    background: var(--student);
+    background: var(--track);
   }
   /* You are here, on the way between two stops. */
   .track__here {
@@ -399,7 +527,7 @@
     width: 1.625rem;
     height: 1.625rem;
     transform: translate(-50%, -50%);
-    border: 6px solid var(--student);
+    border: 6px solid var(--track);
     border-radius: 99px;
     background: var(--canvas);
     box-shadow: 0 0 0 3px var(--canvas);
@@ -414,18 +542,18 @@
     display: grid;
     place-items: center;
     border-radius: 99px;
-    border: 5px solid var(--haze-deep);
+    border: 5px solid var(--track-ahead);
     background: var(--canvas);
     color: var(--canvas);
   }
   .track__stop[data-state="done"],
   .track__stop[data-state="passed"] {
-    border-color: var(--student);
-    background: var(--student);
-    color: #0e2f31;
+    border-color: var(--track);
+    background: var(--track);
+    color: var(--track-ink);
   }
   .track__stop[data-state="now"] {
-    border-color: var(--line);
+    border-color: var(--track);
   }
   .track__stop[data-state="stopped"] {
     border-color: var(--stop);
@@ -436,14 +564,14 @@
   .track__weeks {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem;
+    gap: 0.1875rem;
     margin-top: 0.75rem;
   }
   .track__week {
     display: grid;
     place-items: center;
-    min-width: 2.125rem;
-    height: 2.125rem;
+    min-width: 1.875rem;
+    height: 1.875rem;
     padding-top: 0.1875rem; /* Kufam numerals sit high */
     border-radius: 99px;
     font-family: var(--font-display);
@@ -454,12 +582,12 @@
     color: var(--ink-soft);
   }
   .track__week[data-state="done"] {
-    background: var(--student-soft);
-    color: var(--student-ink);
+    background: var(--haze-deep);
+    color: var(--ink);
   }
   .track__week[data-state="now"] {
-    background: var(--student);
-    color: #0e2f31;
+    background: var(--track);
+    color: var(--track-ink);
   }
 
   @media (min-width: 60rem) {
@@ -518,6 +646,8 @@
     }
     .track__week {
       position: relative;
+      min-width: 2.125rem;
+      height: 2.125rem;
       background: transparent;
     }
     .track__week[data-state="done"] {
@@ -736,7 +866,7 @@
     font-size: 0.9375rem;
   }
   .records th {
-    padding: 0.625rem 1rem;
+    padding: 0.625rem 0.75rem;
     text-align: start;
     font-size: 0.8125rem;
     font-weight: 500;
@@ -744,16 +874,17 @@
     background: var(--haze);
     white-space: nowrap;
   }
-  .records th:first-child {
-    border-start-start-radius: 10px;
-    border-end-start-radius: 10px;
+  .records :is(th, td):first-child {
+    padding-inline-start: var(--pad);
   }
-  .records th:last-child {
-    border-start-end-radius: 10px;
-    border-end-end-radius: 10px;
+  .records :is(th, td):last-child {
+    padding-inline-end: var(--pad);
+  }
+  .panel__bar + * > .records th {
+    border-top: 1px solid var(--rule);
   }
   .records td {
-    padding: 0.875rem 1rem;
+    padding: 0.875rem 0.75rem;
     vertical-align: middle;
     border-bottom: 1px solid var(--rule);
   }
@@ -766,15 +897,6 @@
   .records tr[data-clickable]:hover td {
     background: var(--haze);
   }
-  .records tr[data-clickable]:hover td:first-child {
-    border-start-start-radius: 10px;
-    border-end-start-radius: 10px;
-  }
-  .records tr[data-clickable]:hover td:last-child {
-    border-start-end-radius: 10px;
-    border-end-end-radius: 10px;
-  }
-
   @media (width < 52rem) {
     .records,
     .records tbody,
@@ -786,16 +908,13 @@
       display: none;
     }
     .records tr {
-      padding: 1rem 0;
-      border-bottom: 1px solid var(--rule);
-    }
-    .records tbody tr:first-child {
+      padding: 1rem var(--pad);
       border-top: 1px solid var(--rule);
     }
     .records tr[data-clickable]:hover td {
       background: transparent;
     }
-    .records td {
+    .records td:is(td, :first-child, :last-child) {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
@@ -851,7 +970,7 @@
     bottom: 0;
     height: 11px;
     transform: translateY(50%);
-    background: #ffbd43;
+    background: var(--student);
   }
   .auth-heading__marker {
     position: absolute;
@@ -860,7 +979,7 @@
     width: 28px;
     height: 28px;
     transform: translateY(50%);
-    border: 7px solid #ffbd43;
+    border: 7px solid var(--student);
     border-radius: 99px;
     background: var(--canvas);
   }
@@ -914,6 +1033,24 @@
   }
 }
 
+/* A new theme spreads over the old one from the button that switched it. */
+:root[data-switching]::view-transition-old(root),
+:root[data-switching]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-switching]::view-transition-new(root) {
+  animation: theme-spread 520ms cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+
+@keyframes theme-spread {
+  from {
+    clip-path: circle(0 at var(--switch-x) var(--switch-y));
+  }
+  to {
+    clip-path: circle(142vmax at var(--switch-x) var(--switch-y));
+  }
+}
 @keyframes route-draw {
   from {
     stroke-dashoffset: 1;

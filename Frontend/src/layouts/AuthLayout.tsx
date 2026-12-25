@@ -28,24 +28,23 @@ export const AuthHeading: React.FC<{ title: string; lead: string }> = ({ title, 
 export const AuthLayout: React.FC = () => {
   const { t } = useTranslation();
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[minmax(27rem,2fr)_3fr]">
+    <div className="min-h-dvh bg-canvas lg:grid lg:grid-cols-[minmax(27rem,2fr)_3fr]">
       <main className="relative px-(--auth-gutter) pb-16">
-        <div className="-mx-(--auth-gutter) flex h-(--bar-height) items-center justify-between bg-header px-(--auth-gutter) lg:absolute lg:inset-x-0 lg:top-9 lg:mx-0 lg:h-auto lg:bg-transparent">
-          <Logo onDark className="lg:hidden" />
-          <Logo className="hidden lg:inline-flex" />
+        <div className="-mx-(--auth-gutter) flex h-(--bar-height) items-center justify-between border-b border-rule px-(--auth-gutter) lg:absolute lg:inset-x-0 lg:top-9 lg:mx-0 lg:h-auto lg:border-0">
+          <Logo />
           <div className="-me-2.5 lg:hidden">
-            <Preferences onDark />
+            <Preferences />
           </div>
         </div>
         <Outlet />
       </main>
 
-      <aside className="relative hidden overflow-hidden bg-header lg:block">
+      <aside className="relative hidden overflow-hidden bg-map lg:block">
         <RouteMap className="absolute inset-0" />
         <div className="absolute end-6 top-6">
-          <Preferences onDark />
+          <Preferences />
         </div>
-        <p className="absolute end-10 top-24 w-[min(23rem,46%)] font-display text-xl leading-snug font-medium text-header-ink">{t('map.caption')}</p>
+        <p className="absolute end-10 top-24 w-[min(23rem,46%)] font-display text-xl leading-snug font-medium">{t('map.caption')}</p>
       </aside>
     </div>
   );

@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FileText } from 'lucide-react';
 import { UpgradeRequestDetailsDto } from '../../types/dashboard';
-import { requestState, roleKey } from '../../lib/status';
+import { partyOf, requestState, roleKey } from '../../lib/status';
 import { formatDate } from '../../lib/format';
-import { Button, DetailList, FileViewerModal, MarkLine, Notice, RequestStatus, Sheet, Skeleton } from '../ui';
+import { Avatar, Button, DetailList, FileViewerModal, MarkLine, Notice, RequestStatus, Sheet, Skeleton } from '../ui';
+import { Role } from '../people/Role';
 
 /** Students are checked by their college, representatives by an administrator. */
 export const reviewerLine = (requestedRole?: string): MarkLine => (roleKey(requestedRole) === 'student' ? 'college' : 'ink');
@@ -38,6 +39,7 @@ export const RoleRequestSheet: React.FC<RoleRequestSheetProps> = ({ isOpen, onCl
       <Sheet
         isOpen={isOpen}
         onClose={onClose}
+        mark={request?.userName && <Avatar size="lg" name={request.userName} line={partyOf(request.requestedRole)} />}
         title={request ? <bdi>{request.userName || t('roleRequest.one')}</bdi> : t('roleRequest.one')}
         subtitle={request && <RequestStatus status={request.status} by={by ?? reviewerLine(request.requestedRole)} />}
         footer={
@@ -72,7 +74,7 @@ export const RoleRequestSheet: React.FC<RoleRequestSheetProps> = ({ isOpen, onCl
             )}
             <DetailList
               items={[
-                { label: t('roleRequest.role'), value: t(`roles.${roleKey(request.requestedRole)}`) },
+                { label: t('roleRequest.role'), value: <Role role={request.requestedRole} /> },
                 { label: t('roleRequest.sent'), value: formatDate(request.createdAt, notGiven) },
                 {
                   label: t(request.companyName && !request.collegeName ? 'roleRequest.company' : 'roleRequest.college'),

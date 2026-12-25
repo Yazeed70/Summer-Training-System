@@ -6,6 +6,7 @@ import { useLoad } from '../../hooks/useLoad';
 import { gradeOf, gradeValue } from '../../lib/status';
 import { formatDate, matches } from '../../lib/format';
 import {
+  Avatar,
   Button,
   Column,
   FilterTabs,
@@ -55,7 +56,14 @@ export const EvaluationsWorkspace: React.FC<EvaluationsWorkspaceProps> = ({ eval
     {
       header: t('reports.student'),
       role: 'lead',
-      cell: (r) => <RowTitle title={r.student} sub={r.organisation && <bdi>{r.organisation}</bdi>} onOpen={() => setOpened(r)} />,
+      cell: (r) => (
+        <RowTitle
+          mark={<Avatar name={r.student} line="student" />}
+          title={r.student}
+          sub={r.organisation && <bdi>{r.organisation}</bdi>}
+          onOpen={() => setOpened(r)}
+        />
+      ),
     },
     {
       header: t('reports.one'),
@@ -121,7 +129,7 @@ export const EvaluationsWorkspace: React.FC<EvaluationsWorkspaceProps> = ({ eval
       : { title: t(`reports.evaluations.${filter}Empty`), body: t(`reports.evaluations.${filter}EmptyBody`) };
 
   return (
-    <div className="space-y-9">
+    <div className="space-y-6">
       <PageHeader
         title={t('nav.reports')}
         lead={
@@ -140,8 +148,8 @@ export const EvaluationsWorkspace: React.FC<EvaluationsWorkspaceProps> = ({ eval
       {failed ? (
         <LoadFailed onRetry={reload} busy={refreshing} />
       ) : (
-        <div>
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="panel">
+          <div className="panel__bar">
             <FilterTabs
               label={t('reports.filter')}
               value={filter}

@@ -10,7 +10,7 @@ import { PendingTrainingRequestDto } from '../../types/training';
 import { useLoad } from '../../hooks/useLoad';
 import { requestState } from '../../lib/status';
 import { formatDateRange, isolate } from '../../lib/format';
-import { buttonClass, Figures, LoadFailed, PageHeader, Queue } from '../../components/ui';
+import { buttonClass, Figures, LoadFailed, PageHeader, Queue, Sign } from '../../components/ui';
 import { CollegeDocuments } from '../../components/documents/CollegeDocuments';
 
 const REQUESTS = '/college/pending-requests';
@@ -56,7 +56,7 @@ export const CollegeDashboardPage: React.FC = () => {
 
   if (failed) {
     return (
-      <div className="space-y-8">
+      <div className="space-y-6">
         <PageHeader title={t('nav.overview')} />
         <LoadFailed onRetry={reload} busy={refreshing} />
       </div>
@@ -64,28 +64,39 @@ export const CollegeDashboardPage: React.FC = () => {
   }
 
   return (
-    <div className="space-y-14">
-      <PageHeader
-        title={loading ? t('nav.overview') : profile?.name || t('nav.overview')}
-        tabTitle={t('nav.overview')}
-        lead={loading ? undefined : t('college.waiting', { count: waiting })}
-        onRefresh={reload}
-        actions={
-          <>
-            <Link to="/college/templates?new=1" className={buttonClass('outline')}>
-              <Plus className="size-[1.125em]" aria-hidden />
-              {t('college.home.newTemplate')}
-            </Link>
-            {waiting > 0 && (
-              <Link to={joining.length > 0 ? REQUESTS : `${REQUESTS}?list=training`} className={buttonClass()}>
-                {t('college.home.reviewAll')}
+    <div className="space-y-6">
+      <Sign>
+        <PageHeader
+          title={loading ? t('nav.overview') : profile?.name || t('nav.overview')}
+          tabTitle={t('nav.overview')}
+          lead={loading ? undefined : t('college.waiting', { count: waiting })}
+          onRefresh={reload}
+          actions={
+            <>
+              <Link to="/college/templates?new=1" className={buttonClass('outline')}>
+                <Plus className="size-[1.125em]" aria-hidden />
+                {t('college.home.newTemplate')}
               </Link>
-            )}
-          </>
-        }
-      />
+              {waiting > 0 && (
+                <Link to={joining.length > 0 ? REQUESTS : `${REQUESTS}?list=training`} className={buttonClass()}>
+                  {t('college.home.reviewAll')}
+                </Link>
+              )}
+            </>
+          }
+        />
+        <Figures
+          board
+          loading={loading}
+          items={[
+            { label: t('nav.students'), value: profile?.totalStudents ?? 0, to: '/college/students' },
+            { label: t('nav.templates'), value: templates, to: '/college/templates' },
+            { label: t('organisation.college.documents'), value: documents.length, to: '#documents' },
+          ]}
+        />
+      </Sign>
 
-      <div className="grid gap-x-16 gap-y-12 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2">
         <Queue
           title={t('college.requests.join')}
           line="college"
@@ -119,15 +130,6 @@ export const CollegeDashboardPage: React.FC = () => {
           })}
         />
       </div>
-
-      <Figures
-        loading={loading}
-        items={[
-          { label: t('nav.students'), value: profile?.totalStudents ?? 0, to: '/college/students' },
-          { label: t('nav.templates'), value: templates, to: '/college/templates' },
-          { label: t('organisation.college.documents'), value: documents.length, to: '#documents' },
-        ]}
-      />
 
       <CollegeDocuments documents={documents} loading={loading} onChange={reload} />
     </div>

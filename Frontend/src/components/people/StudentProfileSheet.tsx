@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { StudentProfileResponseDto } from '../../types/dashboard';
 import { semesterKey } from '../../lib/status';
 import { formatDate, formatDateRange } from '../../lib/format';
-import { DetailList, Notice, Sheet, Skeleton, TrainingStatus } from '../ui';
+import { Avatar, DetailList, Notice, Sheet, Skeleton, TrainingStatus } from '../ui';
 
 export interface StudentRef {
   /** Empty when only the name is known. */
@@ -61,6 +61,7 @@ export const StudentProfileSheet: React.FC<StudentProfileSheetProps> = ({ studen
     <Sheet
       isOpen={student !== null}
       onClose={onClose}
+      mark={<Avatar size="lg" name={profile?.name || student?.name} line="student" />}
       title={<bdi>{profile?.name || student?.name}</bdi>}
       subtitle={profile?.username ? <bdi>@{profile.username}</bdi> : undefined}
       footer={footer}

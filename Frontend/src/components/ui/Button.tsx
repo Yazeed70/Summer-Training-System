@@ -14,7 +14,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants: Record<Variant, string> = {
   primary: 'bg-action text-action-ink hover:bg-action-hover',
-  outline: 'text-ink ring-[1.5px] ring-inset ring-field hover:ring-ink hover:bg-haze',
+  outline: 'bg-canvas text-ink ring-[1.5px] ring-inset ring-field hover:ring-ink hover:bg-haze',
   quiet: 'text-ink hover:bg-haze-deep',
   danger: 'bg-stop text-stop-fill-ink hover:brightness-90',
   dangerQuiet: 'text-stop-ink hover:bg-stop-soft',
@@ -60,7 +60,7 @@ Button.displayName = 'Button';
 export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** Read aloud and shown as a tooltip. */
   label: string;
-  tone?: 'ink' | 'danger' | 'header';
+  tone?: 'ink' | 'danger';
 }
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
@@ -74,7 +74,6 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
         'inline-grid size-10 shrink-0 place-items-center rounded-full transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-35 [&_svg]:size-5',
         tone === 'ink' && 'text-ink-soft hover:bg-haze-deep hover:text-ink',
         tone === 'danger' && 'text-ink-soft hover:bg-stop-soft hover:text-stop-ink',
-        tone === 'header' && 'text-header-ink hover:bg-header-raise focus-visible:outline-[#ffbd43]',
         className,
       )}
       {...props}

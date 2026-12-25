@@ -13,6 +13,7 @@ import { useLoad } from '../../hooks/useLoad';
 import { requestState } from '../../lib/status';
 import { formatDate, formatDateRange, isolate, matches } from '../../lib/format';
 import {
+  Avatar,
   Button,
   Column,
   FileViewerModal,
@@ -159,7 +160,7 @@ export const CollegePendingRequestsPage: React.FC = () => {
     {
       header: t('college.requests.student'),
       role: 'lead',
-      cell: (r) => <RowTitle title={r.studentName} onOpen={() => joinSheet.open(r)} />,
+      cell: (r) => <RowTitle mark={<Avatar name={r.studentName} line="student" />} title={r.studentName} onOpen={() => joinSheet.open(r)} />,
     },
     {
       header: t('college.requests.proof'),
@@ -182,7 +183,7 @@ export const CollegePendingRequestsPage: React.FC = () => {
     {
       header: t('college.requests.student'),
       role: 'lead',
-      cell: (r) => <RowTitle title={r.studentName} onOpen={() => trainingSheet.open(r)} />,
+      cell: (r) => <RowTitle mark={<Avatar name={r.studentName} line="student" />} title={r.studentName} onOpen={() => trainingSheet.open(r)} />,
     },
     {
       header: t('college.requests.company'),
@@ -232,7 +233,7 @@ export const CollegePendingRequestsPage: React.FC = () => {
   const empty = { title: t(`college.requests.${emptyKey}Empty`), body: t(`college.requests.${emptyKey}EmptyBody`) };
 
   return (
-    <div className="space-y-9">
+    <div className="space-y-6">
       <PageHeader title={t('nav.requests')} lead={loading || failed ? undefined : t('college.waiting', { count: waitingCount })} onRefresh={reload} />
 
       {failed ? (
@@ -250,45 +251,47 @@ export const CollegePendingRequestsPage: React.FC = () => {
             { value: 'training', label: t('college.requests.training'), count: loading ? undefined : waitingIn(training) },
           ]}
         >
-          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
-            <FilterTabs
-              label={t('college.requests.answerFilter')}
-              value={answer}
-              onChange={setAnswer}
-              options={[
-                { value: 'waiting', label: t('college.requests.waiting'), count: waitingIn(list) },
-                { value: 'answered', label: t('college.requests.answered'), count: list.length - waitingIn(list) },
-              ]}
-            />
-            <SearchField
-              value={query}
-              onChange={setQuery}
-              placeholder={t(kind === 'join' ? 'college.requests.searchJoin' : 'college.requests.searchTraining')}
-            />
+          <div className="panel">
+            <div className="panel__bar">
+              <FilterTabs
+                label={t('college.requests.answerFilter')}
+                value={answer}
+                onChange={setAnswer}
+                options={[
+                  { value: 'waiting', label: t('college.requests.waiting'), count: waitingIn(list) },
+                  { value: 'answered', label: t('college.requests.answered'), count: list.length - waitingIn(list) },
+                ]}
+              />
+              <SearchField
+                value={query}
+                onChange={setQuery}
+                placeholder={t(kind === 'join' ? 'college.requests.searchJoin' : 'college.requests.searchTraining')}
+              />
+            </div>
+            {!loading && inAnswer.length > 0 && shownCount === 0 ? (
+              <NoMatches onClear={() => setQuery('')} />
+            ) : kind === 'join' ? (
+              <Table
+                label={t('college.requests.join')}
+                columns={joinColumns}
+                data={shownJoin}
+                keyExtractor={(r) => r.publicId}
+                isLoading={loading}
+                onRowClick={joinSheet.open}
+                empty={empty}
+              />
+            ) : (
+              <Table
+                label={t('college.requests.training')}
+                columns={trainingColumns}
+                data={shownTraining}
+                keyExtractor={(r) => r.id}
+                isLoading={loading}
+                onRowClick={trainingSheet.open}
+                empty={empty}
+              />
+            )}
           </div>
-          {!loading && inAnswer.length > 0 && shownCount === 0 ? (
-            <NoMatches onClear={() => setQuery('')} />
-          ) : kind === 'join' ? (
-            <Table
-              label={t('college.requests.join')}
-              columns={joinColumns}
-              data={shownJoin}
-              keyExtractor={(r) => r.publicId}
-              isLoading={loading}
-              onRowClick={joinSheet.open}
-              empty={empty}
-            />
-          ) : (
-            <Table
-              label={t('college.requests.training')}
-              columns={trainingColumns}
-              data={shownTraining}
-              keyExtractor={(r) => r.id}
-              isLoading={loading}
-              onRowClick={trainingSheet.open}
-              empty={empty}
-            />
-          )}
         </Tabs>
       )}
 
