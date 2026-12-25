@@ -98,7 +98,7 @@ export const FileViewerModal: React.FC<FileViewerModalProps> = ({
         </>
       }
     >
-      <div className="grid h-[58dvh] place-items-center overflow-hidden rounded-xl bg-haze">
+      <div className="grid h-[58dvh] grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-center overflow-hidden rounded-xl bg-haze">
         {state === 'loading' && <p className="text-sm text-ink-soft">{t('viewer.loading')}</p>}
         {state === 'failed' && (
           <p role="alert" className="max-w-sm px-6 text-center text-sm">
