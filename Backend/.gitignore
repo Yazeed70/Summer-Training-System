@@ -364,4 +364,6 @@ FodyWeavers.xsd
 
 appsettings.json
 appsettings.Development.json
-Uploads
+
+# Files that people upload while the API runs. They are private, so they stay out of the repository.
+Uploads/
