@@ -4,13 +4,14 @@ import { toast } from 'sonner';
 import { QuestionDto, StudentAnswerDto } from '../../types/reports';
 import { enQuestionType } from '../../types/enums';
 import { reportsService } from '../../api/reportsService';
-import { fileNameOf } from '../../lib/format';
 import { Choices, FileInput, Input, Select, Textarea } from '../ui';
 import { Scale, useGradeWords } from '../reports/Grade';
 
 interface Answer {
   answerValue?: string;
   attachmentPath?: string;
+  /** The file's name on the student's device. The server stores it under another name. */
+  fileName?: string;
 }
 
 interface DynamicReportFormRunnerProps {
@@ -41,13 +42,13 @@ export const DynamicReportFormRunner: React.FC<DynamicReportFormRunnerProps> = (
   const upload = async (questionId: number, file: File | null) => {
     if (!file) return;
     if (preview) {
-      setAnswer(questionId, { answerValue: file.name, attachmentPath: file.name });
+      setAnswer(questionId, { answerValue: file.name, attachmentPath: file.name, fileName: file.name });
       return;
     }
     try {
       setUploading(questionId);
       const { filePath } = await reportsService.uploadReportAttachment(file);
-      setAnswer(questionId, { answerValue: filePath, attachmentPath: filePath });
+      setAnswer(questionId, { answerValue: filePath, attachmentPath: filePath, fileName: file.name });
       toast.success(t('reports.form.uploaded'));
     } catch (err) {
       console.error(err);
@@ -166,7 +167,7 @@ export const DynamicReportFormRunner: React.FC<DynamicReportFormRunnerProps> = (
                   labelledBy={labelId}
                   file={null}
                   onChange={(file) => upload(q.id, file)}
-                  storedName={fileNameOf(answers[q.id]?.attachmentPath) || undefined}
+                  storedName={answers[q.id]?.fileName}
                   busy={uploading === q.id}
                   invalid={invalid}
                 />

@@ -244,7 +244,7 @@ export interface FileInputProps extends FieldProps {
   required?: boolean;
   file: File | null;
   onChange: (file: File | null) => void;
-  /** Shown instead of the file name once the file is stored. */
+  /** The name of a file that is already uploaded, shown while `file` is empty. */
   storedName?: string;
   busy?: boolean;
   /** For a field whose label and error text live outside. */
@@ -273,10 +273,11 @@ export const FileInput: React.FC<FileInputProps> = ({
   const [over, setOver] = useState(false);
   const name = file?.name ?? storedName;
 
-  // The input keeps its own copy of the file, so clear it when the form resets.
+  // The input keeps its own copy of the file. Clear it when the form resets, and after an upload,
+  // because browsers ignore the same file picked twice in a row, such as after a failed upload.
   React.useEffect(() => {
     if (!file && inputRef.current) inputRef.current.value = '';
-  }, [file]);
+  });
 
   return (
     <Wrap id={inputId} label={label} hint={hint} error={error}>
