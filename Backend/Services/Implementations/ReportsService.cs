@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using summer_training_app.Common.Constants;
 using summer_training_app.Common.Results;
@@ -16,10 +17,12 @@ namespace summer_training_app.Services.Implementations
     public class ReportsService : IReportsService
     {
         private readonly SummerTrainingDBContext _context;
+        private readonly IFilesService _filesService;
 
-        public ReportsService(SummerTrainingDBContext context)
+        public ReportsService(SummerTrainingDBContext context, IFilesService filesService)
         {
             _context = context;
+            _filesService = filesService;
         }
 
         public async Task<Result<Guid>> CreateReportTemplateAsync(SaveTemplateDto reportDto, int userId)
@@ -256,6 +259,25 @@ namespace summer_training_app.Services.Implementations
                     : (!string.IsNullOrWhiteSpace(a.AttachmentPath) ? a.AttachmentPath : string.Empty),
                 StudentReport = studentReport
             }).ToList();
+
+            // The path of an attached file comes from the browser, so accept only files that this student uploaded.
+            // Otherwise a student could name someone else's file here and then download it as their own.
+            var questionIds = answers.Select(a => a.QuestionId).ToList();
+            var fileQuestionIds = await _context.ReportQuestions
+                .IgnoreQueryFilters()
+                .Where(q => questionIds.Contains(q.Id) && q.QuestionType == enQuestionType.FileUpload)
+                .Select(q => q.Id)
+                .ToListAsync();
+
+            var hasForeignFile = answers.Any(a =>
+                fileQuestionIds.Contains(a.QuestionId) &&
+                a.AnswerValue != string.Empty &&
+                !_filesService.IsInFolder(a.AnswerValue, AttachmentsFolder(userId)));
+
+            if (hasForeignFile)
+            {
+                return Error.Validation(ErrorCodes.InvalidFilePath, "Attach only files that you uploaded for this report. Upload the file again, then submit.");
+            }
 
             var strategy = _context.Database.CreateExecutionStrategy();
             await strategy.ExecuteAsync(async () =>
@@ -858,5 +880,42 @@ namespace summer_training_app.Services.Implementations
 
             return Result.Success();
         }
+
+        public async Task<Result<(string FilePath, string OriginalName)>> UploadAttachmentAsync(IFormFile file, int studentId)
+        {
+            return await _filesService.UploadFileAsync(file, AttachmentsFolder(studentId));
+        }
+
+        public async Task<Result<(string PhysicalPath, string ContentType, string FileName)>> DownloadAttachmentAsync(string filePath, int userId)
+        {
+            // A file attached to a report is for the people who may open that report (see GetStudentReportDetailsAsync):
+            // the student who submitted it, the company that trains them and their college.
+            var storedPath = await _context.ReportAnswers
+                .Where(a => a.AnswerValue == filePath && a.ReportQuestion.QuestionType == enQuestionType.FileUpload)
+                .Where(a => a.StudentReport.StudentId == userId
+                    || _context.CompanyRepresentatives.Any(cr => cr.UserId == userId && cr.CompanyId == a.StudentReport.TrainingRecord.CompanyId)
+                    || _context.CollegeRepresentatives.Any(cr => cr.UserId == userId && cr.CollegeId == a.StudentReport.StudentProfile.CollegeId))
+                .Select(a => a.AnswerValue)
+                .FirstOrDefaultAsync();
+
+            // An acceptance letter is for the student who sent the training request and for their college.
+            storedPath ??= await _context.TrainingRequests
+                .Where(tr => tr.AcceptanceLetterPath == filePath)
+                .Where(tr => tr.StudentId == userId
+                    || _context.CollegeRepresentatives.Any(cr => cr.UserId == userId && cr.CollegeId == tr.Student.CollegeId))
+                .Select(tr => tr.AcceptanceLetterPath)
+                .FirstOrDefaultAsync();
+
+            if (storedPath == null)
+            {
+                // The same answer whether the file does not exist or belongs to someone else.
+                return Error.NotFound(ErrorCodes.FileNotFound, "The file was not found, or you do not have permission to download it.");
+            }
+
+            return await _filesService.DownloadFileAsync(storedPath);
+        }
+
+        // Each student's attachments are kept in a folder of their own, so a path shows who uploaded the file.
+        private static string AttachmentsFolder(int studentId) => $"report_attachments/{studentId}";
     }
 }

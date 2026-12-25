@@ -12,6 +12,8 @@ namespace summer_training_app.Services.Implementations
 {
     public class FilesService : IFilesService
     {
+        private const string UploadsFolder = "Uploads";
+
         private readonly IWebHostEnvironment _environment;
 
         public FilesService(IWebHostEnvironment environment)
@@ -32,7 +34,7 @@ namespace summer_training_app.Services.Implementations
                 return Error.Validation(ErrorCodes.InvalidFileTypeOrTooLarge, FileSettings.errorMessage);
             }
 
-            var relativeFolder = Path.Combine("Uploads", folderName);
+            var relativeFolder = Path.Combine(UploadsFolder, folderName);
             var absoluteFolder = Path.Combine(_environment.ContentRootPath, relativeFolder);
 
             if (!Directory.Exists(absoluteFolder))
@@ -61,7 +63,10 @@ namespace summer_training_app.Services.Implementations
             var normalizedPath = filePath.TrimStart('/', '\\').Replace("/", Path.DirectorySeparatorChar.ToString());
             var absoluteFilePath = Path.GetFullPath(Path.Combine(_environment.ContentRootPath, normalizedPath));
 
-            if (!absoluteFilePath.StartsWith(Path.GetFullPath(_environment.ContentRootPath), StringComparison.OrdinalIgnoreCase))
+            // Only uploaded files may be downloaded, never the rest of the API's folder, such as its settings.
+            var uploadsRoot = Path.GetFullPath(Path.Combine(_environment.ContentRootPath, UploadsFolder)) + Path.DirectorySeparatorChar;
+
+            if (!absoluteFilePath.StartsWith(uploadsRoot, StringComparison.OrdinalIgnoreCase))
             {
                 return Error.Forbidden(ErrorCodes.InvalidFilePath, "Access to the specified file path is restricted.");
             }
@@ -80,6 +85,12 @@ namespace summer_training_app.Services.Implementations
             var fileName = Path.GetFileName(absoluteFilePath);
 
             return (absoluteFilePath, contentType, fileName);
+        }
+
+        public bool IsInFolder(string filePath, string folderName)
+        {
+            // True only for a file directly inside the folder, so "../" cannot lead to another one.
+            return filePath == $"{UploadsFolder}/{folderName}/{Path.GetFileName(filePath)}";
         }
 
         public async Task DeleteFile(string relativeFilePath)

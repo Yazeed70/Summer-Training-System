@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Http;
 using summer_training_app.Common.Results;
 using summer_training_app.DTOs.Reports;
 
@@ -21,5 +22,7 @@ namespace summer_training_app.Services.Interfaces
         Task<Result<List<CollegeStudentReportDto>>> GetCollegeReportsAsync(int userId);
         Task<Result<StudentReportDetailsDto>> GetStudentReportDetailsAsync(Guid studentReportPublicId, int userId);
         Task<Result> DeleteStudentReportAsync(Guid studentReportPublicId, int userId);
+        Task<Result<(string FilePath, string OriginalName)>> UploadAttachmentAsync(IFormFile file, int studentId);
+        Task<Result<(string PhysicalPath, string ContentType, string FileName)>> DownloadAttachmentAsync(string filePath, int userId);
     }
 }
