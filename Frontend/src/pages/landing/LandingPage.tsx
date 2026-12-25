@@ -39,7 +39,7 @@ export const LandingPage: React.FC = () => {
       </PublicHeader>
 
       <main id="main" tabIndex={-1} className="flex-1 overflow-x-clip outline-none">
-        <section className="grid items-center gap-x-16 gap-y-12 px-(--gutter) pt-12 pb-20 sm:pt-16 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:pt-20 lg:pb-28">
+        <section className="grid items-center gap-x-16 gap-y-12 px-(--gutter) pt-10 pb-20 sm:pt-14 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:pb-28">
           <div>
             <h1 className="landing-title max-w-[17ch]">{t('landing.title')}</h1>
             <p className="mt-5 max-w-[46ch] text-lg text-ink-soft">{t('landing.lead')}</p>
