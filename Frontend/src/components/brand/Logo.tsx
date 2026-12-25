@@ -2,15 +2,15 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '../../lib/cn';
 
-/** Three lines meeting at one interchange: student, college, company. */
+/** A summer sun rising behind a graduation cap. The same drawing as public/favicon.svg. */
 export const LogoMark: React.FC<{ className?: string }> = ({ className }) => (
-  <svg viewBox="0 0 40 40" className={cn('size-9 rounded-[10px] bg-brand rtl:-scale-x-100', className)} aria-hidden>
-    <g fill="none" strokeWidth="5.5">
-      <path d="M0 20h20" stroke="oklch(0.86 0.06 82)" />
-      <path d="M20 20 42 -2" stroke="oklch(0.84 0.05 166)" />
-      <path d="m20 20 22 22" stroke="oklch(0.84 0.045 275)" />
+  <svg viewBox="0 0 40 40" className={cn('size-9 rounded-[9px] bg-brand', className)} aria-hidden>
+    <g className="fill-[#f0d49b] stroke-[#f0d49b]">
+      <path d="M20 4v3M9.3 7.6l1.9 2.3M30.7 7.6l-1.9 2.3" strokeWidth="3" strokeLinecap="round" />
+      <path d="M12 18a8 8 0 0 1 16 0Z" stroke="none" />
     </g>
-    <circle cx="20" cy="20" r="7.25" className="fill-brand" stroke="#fff" strokeWidth="4.25" />
+    <path d="M20 14.5 36 21.5 20 28.5 4 21.5Z" fill="#fff" className="stroke-brand" strokeWidth="2.2" strokeLinejoin="round" paintOrder="stroke" />
+    <path d="M11 27v4c0 2.3 4 4 9 4s9-1.7 9-4v-4l-9 4Z" fill="#fff" />
   </svg>
 );
 
