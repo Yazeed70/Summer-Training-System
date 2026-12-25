@@ -43,7 +43,7 @@ export function Tabs<T extends string>({ label, value, onChange, options, childr
 
   return (
     <div>
-      <div ref={listRef} role="tablist" aria-label={label} onKeyDown={onKeyDown} className="flex gap-6 overflow-x-auto border-b border-rule sm:gap-9">
+      <div ref={listRef} role="tablist" aria-label={label} onKeyDown={onKeyDown} className="flex gap-6 overflow-x-auto shadow-[inset_0_-1px_var(--rule)] sm:gap-9">
         {options.map((option) => {
           const selected = option.value === value;
           return (
@@ -57,7 +57,7 @@ export function Tabs<T extends string>({ label, value, onChange, options, childr
               tabIndex={selected ? 0 : -1}
               onClick={() => onChange(option.value)}
               className={cn(
-                '-mb-px flex items-baseline gap-2 border-b-4 pb-2.5 font-display font-medium whitespace-nowrap sm:text-lg transition-colors duration-150 focus-visible:-outline-offset-3',
+                'flex items-baseline gap-2 border-b-4 pb-2.5 font-display font-medium whitespace-nowrap sm:text-lg transition-colors duration-150 focus-visible:-outline-offset-3',
                 selected ? 'border-ink text-ink' : 'border-transparent text-ink-soft hover:text-ink',
               )}
             >

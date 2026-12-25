@@ -23,7 +23,13 @@ export function useOverlay(isOpen: boolean, onClose: () => void) {
     const id = Symbol('overlay');
     stack.push(id);
     const returnTo = document.activeElement as HTMLElement | null;
-    document.documentElement.style.overflow = 'hidden';
+    const root = document.documentElement;
+    if (stack.length === 1) {
+      // Keeps the page where it is when its scrollbar goes away.
+      const scrollbar = window.innerWidth - root.clientWidth;
+      root.style.overflow = 'hidden';
+      document.body.style.paddingRight = scrollbar ? `${scrollbar}px` : '';
+    }
 
     const panel = panelRef.current;
     const auto = panel?.querySelector<HTMLElement>('[data-autofocus]');
@@ -58,7 +64,10 @@ export function useOverlay(isOpen: boolean, onClose: () => void) {
     return () => {
       document.removeEventListener('keydown', onKeyDown);
       stack.splice(stack.indexOf(id), 1);
-      if (stack.length === 0) document.documentElement.style.overflow = '';
+      if (stack.length === 0) {
+        root.style.overflow = '';
+        document.body.style.paddingRight = '';
+      }
       returnTo?.focus?.({ preventScroll: true });
     };
   }, [isOpen]);
